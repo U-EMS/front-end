@@ -33,6 +33,17 @@ export class AuthService {
         const refreshToken = response.refreshToken || (response as any).refreshToken;
 
         if (token) {
+          // Log JWT token contents for debugging
+          console.log('JWT Token:', token);
+          try {
+            const tokenParts = token.split('.');
+            if (tokenParts.length === 3) {
+              const payload = JSON.parse(atob(tokenParts[1]));
+              console.log('JWT Payload:', payload);
+            }
+          } catch (e) {
+            console.error('Error parsing JWT:', e);
+          }
           // TODO: Implement HttpOnly cookies for better security
           // Current implementation uses sessionStorage (less secure)
           // For production, consider:
@@ -166,19 +177,30 @@ export class AuthService {
       return;
     }
 
-    // Always fetch fresh data from backend instead of using cached data
+    // Load cached user first so the header shows data immediately
+    const cachedUser = this.tokenStorage.getUser();
+    if (cachedUser) {
+      this.currentUserSubject.next(cachedUser);
+    }
+
+    // Then fetch fresh data from backend
     this.apiService.get<User>('/auth/me').pipe(
       catchError((error: any) => {
         console.error('Error loading current user:', error);
-        this.currentUserSubject.next(null);
+        // Keep cached user if API fails (don't clear it)
         return of(null);
       })
     ).subscribe((user: User | null) => {
       if (user) {
+        // Preserve roles from cached user if /auth/me doesn't return them
+        if ((!user.roles || user.roles.length === 0) && cachedUser?.roles) {
+          user.roles = cachedUser.roles;
+        }
+        if (!user.role && cachedUser?.role) {
+          user.role = cachedUser.role;
+        }
         this.tokenStorage.saveUser(user);
         this.currentUserSubject.next(user);
-      } else {
-        this.currentUserSubject.next(null);
       }
     });
   }

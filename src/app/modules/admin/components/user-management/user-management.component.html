@@ -20,52 +20,62 @@
   </div>
 
   <div class="users-table-container">
-    <div *ngIf="loading" class="loading-spinner">
-      <i class="fas fa-spinner fa-spin"></i> Loading users...
-    </div>
+    @if (loading) {
+      <div class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i> Loading users...
+      </div>
+    }
 
-    <table *ngIf="!loading" class="users-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Roles</th>
-          <th>Created</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let user of users">
-          <td>{{ user.id }}</td>
-          <td>{{ user.fullName }}</td>
-          <td>{{ user.email }}</td>
-          <td>
-            <span *ngFor="let role of user.roles" class="role-badge">
-              {{ role }}
-            </span>
-          </td>
-          <td>{{ user.createdAt | date:'medium' }}</td>
-          <td>
-            <div class="action-buttons">
-              <button class="btn btn-sm btn-info" (click)="editUser(user)">
-                <i class="fas fa-edit"></i>
-              </button>
-              <button class="btn btn-sm btn-warning" (click)="toggleUserStatus(user)">
-                <i class="fas fa-toggle-on"></i>
-              </button>
-              <button class="btn btn-sm btn-danger" (click)="deleteUser(user)">
-                <i class="fas fa-trash"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    @if (!loading) {
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+            <tr>
+              <td>{{ user.id }}</td>
+              <td>{{ user.fullName }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                @for (role of user.roles; track role) {
+                  <span class="role-badge">
+                    {{ role }}
+                  </span>
+                }
+              </td>
+              <td>{{ user.createdAt | date:'medium' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-sm btn-info" (click)="editUser(user)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-warning" (click)="toggleUserStatus(user)">
+                    <i class="fas fa-toggle-on"></i>
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteUser(user)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
 
-    <div *ngIf="!loading && users.length === 0" class="no-data">
-      <i class="fas fa-users"></i>
-      <p>No users found</p>
-    </div>
+    @if (!loading && users.length === 0) {
+      <div class="no-data">
+        <i class="fas fa-users"></i>
+        <p>No users found</p>
+      </div>
+    }
   </div>
 </div>

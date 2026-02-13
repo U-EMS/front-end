@@ -1,9 +1,15 @@
-<div *ngIf="isVisible" class="error-message" [class]="getAlertClass()">
+@if (isVisible) {
+<div class="error-message" [class]="getAlertClass()">
   <div class="error-content">
-    <i *ngIf="showIcon" class="error-icon" [ngClass]="getIconClass()"></i>
+    @if (showIcon) {
+      <i class="error-icon" [ngClass]="getIconClass()"></i>
+    }
     <span class="error-text">{{ message }}</span>
   </div>
-  <button *ngIf="dismissible" class="error-close" (click)="dismiss()">
-    <i class="fas fa-times"></i>
-  </button>
+  @if (dismissible) {
+    <button class="error-close" (click)="dismiss()">
+      <i class="fas fa-times"></i>
+    </button>
+  }
 </div>
+}

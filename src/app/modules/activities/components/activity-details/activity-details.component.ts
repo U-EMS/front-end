@@ -5,14 +5,16 @@ import { Observable, switchMap, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Activity } from '../../../../core/models/activity.model';
 import { ActivityService } from '../../../../core/services/activity.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { ActivityCommitteesComponent } from "./activity-committees/activity-committees.component";
 import { ActivityStructureComponent } from "./activity-structure/activity-structure.component";
+import { AddDirectorDialogComponent } from "./add-director-dialog/add-director-dialog.component";
 
 @Component({
   selector: 'app-activity-details',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent],
+  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent, AddDirectorDialogComponent],
   templateUrl: './activity-details.component.html'
 })
 export class ActivityDetailsComponent implements OnInit {
@@ -20,11 +22,14 @@ export class ActivityDetailsComponent implements OnInit {
   activity: Activity | null = null;
   loading = true;
   error: string | null = null;
+  showAddDirectorDialog = false;
+  isCurrentUserPresident = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private activityService: ActivityService
+    private activityService: ActivityService,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
@@ -62,6 +67,7 @@ export class ActivityDetailsComponent implements OnInit {
       this.activity = activity;
       if (activity) {
         this.loading = false;
+        this.checkIfCurrentUserIsPresident(activity);
       }
     });
   }
@@ -219,5 +225,46 @@ export class ActivityDetailsComponent implements OnInit {
       'Willingness to participate in events',
       'Positive attitude and teamwork'
     ];
+  }
+
+  checkIfCurrentUserIsPresident(activity: Activity): void {
+    const currentUser = this.authService.getCurrentUser();
+    if (currentUser && activity.presidentName) {
+      this.isCurrentUserPresident = currentUser.fullName === activity.presidentName;
+    } else {
+      this.isCurrentUserPresident = false;
+    }
+  }
+
+  openAddDirectorDialog(): void {
+    this.showAddDirectorDialog = true;
+  }
+
+  closeAddDirectorDialog(): void {
+    this.showAddDirectorDialog = false;
+  }
+
+  onDirectorAdded(): void {
+    this.closeAddDirectorDialog();
+    // Refresh activity data to show new director
+    this.refreshActivity();
+    // Also refresh the activity structure component
+    setTimeout(() => {
+      this.loadActivityData();
+    }, 500);
+  }
+
+  addDirector(directorData: any): void {
+    if (!this.activity) return;
+
+    this.activityService.addDirector(this.activity.id, directorData).subscribe({
+      next: () => {
+        this.onDirectorAdded();
+      },
+      error: (err) => {
+        console.error('Error adding director:', err);
+        // Handle error - could show toast message
+      }
+    });
   }
 }

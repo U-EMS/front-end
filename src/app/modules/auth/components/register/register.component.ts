@@ -18,8 +18,8 @@ export class RegisterComponent implements OnInit {
   submitted = false;
   error = '';
   success = '';
-  currentStep = 1;
-  totalSteps = 3;
+  currentStep: number = 1; // Explicitly typed as number
+  totalSteps = 4;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -38,6 +38,7 @@ export class RegisterComponent implements OnInit {
       nationalNumber: ['', [Validators.required, this.nationalNumberValidator]],
       dateOfBirth: ['', [Validators.required, this.ageValidator(16)]],
       collageId: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(20)]],
+      major: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), this.nameValidator]],
       roles: [['USER'], Validators.required]
     }, {
       validators: this.mustMatch('password', 'confirmPassword')
@@ -45,6 +46,15 @@ export class RegisterComponent implements OnInit {
   }
 
   get f() { return this.registerForm.controls; }
+
+  get currentStepNumber(): number {
+    return this.currentStep;
+  }
+
+  // Helper method to check current step
+  isCurrentStep(step: number): boolean {
+    return this.currentStep === step;
+  }
 
   // Enhanced validators
   nameValidator(control: AbstractControl): ValidationErrors | null {
@@ -175,8 +185,9 @@ export class RegisterComponent implements OnInit {
         return this.f['password'].valid && this.f['confirmPassword'].valid &&
           this.f['grade'].valid && this.f['phoneNumber'].valid;
       case 3:
-        return this.f['nationalNumber'].valid && this.f['dateOfBirth'].valid &&
-          this.f['collageId'].valid;
+        return this.f['nationalNumber'].valid && this.f['dateOfBirth'].valid;
+      case 4:
+        return this.f['collageId'].valid && this.f['major'].valid;
       default:
         return false;
     }
@@ -189,7 +200,9 @@ export class RegisterComponent implements OnInit {
       case 2:
         return 'Account Security';
       case 3:
-        return 'Additional Details';
+        return 'Academic Details';
+      case 4:
+        return 'Additional Information';
       default:
         return '';
     }
@@ -254,13 +267,6 @@ export class RegisterComponent implements OnInit {
       case 'password':
         if (field.errors['required']) errors.push('Password is required');
         if (field.errors['minlength']) errors.push('Password must be at least 8 characters');
-        if (field.errors['weakPassword']) {
-          const weakErrors = field.errors['weakPassword'];
-          if (weakErrors.noUppercase) errors.push('Password must contain uppercase letters');
-          if (weakErrors.noLowercase) errors.push('Password must contain lowercase letters');
-          if (weakErrors.noNumbers) errors.push('Password must contain numbers');
-          if (weakErrors.noSpecialChars) errors.push('Password must contain special characters');
-        }
         break;
 
       case 'confirmPassword':
@@ -303,6 +309,13 @@ export class RegisterComponent implements OnInit {
         if (field.errors['required']) errors.push('College ID is required');
         if (field.errors['minlength']) errors.push('College ID must be at least 3 characters');
         if (field.errors['maxlength']) errors.push('College ID must not exceed 20 characters');
+        break;
+
+      case 'major':
+        if (field.errors['required']) errors.push('Major is required');
+        if (field.errors['minlength']) errors.push('Major must be at least 3 characters');
+        if (field.errors['maxlength']) errors.push('Major must not exceed 50 characters');
+        if (field.errors['invalidName']) errors.push('Major can only contain letters, spaces, hyphens, and apostrophes');
         break;
     }
 
@@ -391,7 +404,7 @@ export class RegisterComponent implements OnInit {
     const cleanedValue = value.replace(/[^a-zA-Z0-9\-_]/g, '');
     if (value !== cleanedValue) {
       event.target.value = cleanedValue;
-      // Update the form control value
+      // Update form control value
       const formControl = event.target.formControlName;
       if (formControl && this.registerForm.get(formControl)) {
         this.registerForm.get(formControl)?.setValue(cleanedValue, { emitEvent: false });
@@ -430,7 +443,7 @@ export class RegisterComponent implements OnInit {
         cleanedData = pastedData;
     }
 
-    // Insert the cleaned data at cursor position
+    // Insert cleaned data at cursor position
     const input = event.target as HTMLInputElement;
     const start = input.selectionStart || 0;
     const end = input.selectionEnd || 0;
@@ -448,7 +461,7 @@ export class RegisterComponent implements OnInit {
       }
     }
 
-    // Update the form control
+    // Update form control
     if (formControlName && this.registerForm.get(formControlName)) {
       this.registerForm.get(formControlName)?.setValue(finalValue);
       // Set cursor position after pasted content
@@ -456,27 +469,6 @@ export class RegisterComponent implements OnInit {
         input.setSelectionRange(start + cleanedData.length, start + cleanedData.length);
       }, 0);
     }
-  }
-
-  getPasswordStrength(): number {
-    const password = this.f['password'].value;
-    if (!password) return 0;
-
-    let strength = 0;
-    if (password.length >= 8) strength++;
-    if (/[A-Z]/.test(password)) strength++;
-    if (/[a-z]/.test(password)) strength++;
-    if (/\d/.test(password)) strength++;
-    if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength++;
-
-    return strength;
-  }
-
-  getPasswordStrengthColor(): string {
-    const strength = this.getPasswordStrength();
-    if (strength <= 2) return '#ef4444'; // red
-    if (strength <= 3) return '#f59e0b'; // yellow
-    return '#10b981'; // green
   }
 
   onSubmit(): void {
@@ -507,6 +499,7 @@ export class RegisterComponent implements OnInit {
       nationalNumber: this.f['nationalNumber'].value.replace(/\D/g, ''),
       dateOfBirth: this.f['dateOfBirth'].value,
       collageId: this.f['collageId'].value.trim(),
+      major: this.f['major'].value.trim(),
       roles: this.f['roles'].value
     };
 

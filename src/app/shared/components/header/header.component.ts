@@ -1,19 +1,20 @@
-import { Component, OnInit, HostListener } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { User } from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
-  imports: [CommonModule, FormsModule, RouterLink]
+  imports: [CommonModule, FormsModule, RouterLink,RouterLinkActive]
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
   isDropdownOpen = false;
+  private userSubscription: Subscription | null = null;
 
   constructor(
     private authService: AuthService,
@@ -21,7 +22,14 @@ export class HeaderComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    // Subscribe to user changes so the header updates when /auth/me completes
+    this.userSubscription = this.authService.currentUser$.subscribe(user => {
+      this.currentUser = user;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
   }
 
   toggleDropdown(): void {
@@ -64,6 +72,23 @@ export class HeaderComponent implements OnInit {
     );
   }
 
+  onStudentsClick(): void {
+    console.log('Students tab clicked');
+  }
+
+  navigateToStudents(): void {
+    console.log('Navigating to students...');
+    this.router.navigate(['/students']).then(
+      (success) => {
+        console.log('Navigation to students successful:', success);
+      },
+      (error) => {
+        console.error('Navigation to students failed:', error);
+        console.error('Full error details:', JSON.stringify(error, null, 2));
+      }
+    );
+  }
+
   navigateToSettings(): void {
     this.router.navigate(['/admin/settings']);
     this.closeDropdown();
@@ -85,26 +110,34 @@ export class HeaderComponent implements OnInit {
 
   isAdmin(): boolean {
     const userRole = this.authService.getUserRole();
-    return userRole === 'admin';
+    const cleanRole = userRole?.replace('ROLE_', '').toLowerCase();
+    return cleanRole === 'admin';
   }
 
   isSuperAdmin(): boolean {
     const userRole = this.authService.getUserRole();
-    return userRole === 'super_admin';
+    const cleanRole = userRole?.replace('ROLE_', '').toLowerCase();
+    console.log('Header - User Role:', userRole);
+    console.log('Header - Clean Role:', cleanRole);
+    console.log('Header - isSuperAdmin result:', cleanRole === 'admin');
+    return cleanRole === 'admin';
   }
 
   getUserRoleDisplay(): string {
     const userRole = this.authService.getUserRole();
     if (!userRole) return 'User';
 
+    // Remove ROLE_ prefix if present and convert to lowercase for matching
+    const cleanRole = userRole.replace('ROLE_', '').toLowerCase();
+
     // Convert role codes to user-friendly names
-    switch (userRole) {
-      case 'super_admin':
-        return 'Super Admin';
+    switch (cleanRole) {
       case 'admin':
-        return 'Admin';
+        return 'Super Admin';
       case 'activity_president':
         return 'Activity President';
+      case 'student':
+        return 'Student';
       case 'member':
         return 'Student';
       default:

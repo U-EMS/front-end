@@ -29,6 +29,14 @@ export class ActivityService {
     return this.apiService.post<any>('/admin/student-activities', activity);
   }
 
+  addDirector(activityId: number, directorData: any): Observable<any> {
+    return this.apiService.post<any>(`/student-activities/${activityId}/directors`, directorData);
+  }
+
+  removeDirector(activityId: number, directorId: number): Observable<any> {
+    return this.apiService.delete<any>(`/student-activities/${activityId}/directors/${directorId}`);
+  }
+
   updateActivity(id: number, activity: Partial<Activity>): Observable<Activity> {
     return this.apiService.put<Activity>(`/student-activities/${id}`, activity);
   }

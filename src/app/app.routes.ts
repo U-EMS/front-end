@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
+import { NavigationGuard } from './core/guards/navigation.guard';
 import { RoleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './modules/auth/components/login/login.component';
 import { RegisterComponent } from './modules/auth/components/register/register.component';
@@ -20,6 +21,7 @@ export const routes: Routes = [
     },
     {
         path: 'auth',
+        canActivate: [NavigationGuard],
         children: [
             {
                 path: 'login',
@@ -51,19 +53,19 @@ export const routes: Routes = [
     {
         path: 'dashboard',
         component: DashboardComponent,
-        canActivate: [AuthGuard],
+        canActivate: [AuthGuard, NavigationGuard],
         title: 'Dashboard - EMS'
     },
     {
         path: 'activities',
         component: ActivityListComponent,
-        canActivate: [AuthGuard],
+        canActivate: [AuthGuard, NavigationGuard],
         title: 'Activities - EMS'
     },
     {
         path: 'activities/:id',
         component: ActivityDetailsComponent,
-        canActivate: [AuthGuard],
+        canActivate: [AuthGuard, NavigationGuard],
         title: 'Activity Details - EMS'
     },
 
@@ -87,7 +89,7 @@ export const routes: Routes = [
     {
         path: 'profile',
         component: StudentProfile,
-        canActivate: [AuthGuard],
+        canActivate: [AuthGuard, NavigationGuard],
         title: 'My Profile - EMS'
     },
 

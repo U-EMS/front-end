@@ -14,6 +14,7 @@ export interface RegisterRequest {
   nationalNumber: string;
   dateOfBirth: Date;
   collageId: string;
+  major: string;
   roles: string[];
 }
 

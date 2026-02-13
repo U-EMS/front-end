@@ -1,4 +1,5 @@
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000]" *ngIf="isVisible" (click)="onClose()">
+@if (isVisible) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000]" (click)="onClose()">
   <div class="bg-white rounded-lg w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-[0_10px_25px_rgba(0,0,0,0.2)] animate-slide-in" (click)="$event.stopPropagation()">
     <div class="flex justify-between items-center p-5 border-b border-gray-200">
       <h2 class="m-0 text-xl font-semibold text-gray-900">Create New Committee</h2>
@@ -46,32 +47,39 @@
           required
         >
           <option value="">Select a committee head</option>
-          <option *ngIf="loadingStudents" value="" disabled>Loading students...</option>
-          <option 
-            *ngFor="let student of students" 
-            [value]="student.id"
-          >
-            {{ student.fullName }} ({{ student.email }})
-          </option>
+          @if (loadingStudents) {
+            <option value="" disabled>Loading students...</option>
+          }
+          @for (student of students; track student.id) {
+            <option 
+              [value]="student.id"
+            >
+              {{ student.fullName }} ({{ student.email }})
+            </option>
+          }
         </select>
       </div>
 
       <div class="mb-5 last:mb-0">
-        <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director (Optional)</label>
+        <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director *</label>
         <select
           id="committee-director"
           name="committeeDirector"
           class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
           [(ngModel)]="formData.directorId"
+          required
         >
           <option value="">Select a committee director</option>
-          <option *ngIf="loadingStudents" value="" disabled>Loading students...</option>
-          <option 
-            *ngFor="let student of students" 
-            [value]="student.id"
-          >
-            {{ student.fullName }} ({{ student.email }})
-          </option>
+          @if (loadingStudents) {
+            <option value="" disabled>Loading students...</option>
+          }
+          @for (student of students; track student.id) {
+            <option 
+              [value]="student.id"
+            >
+              {{ student.fullName }} ({{ student.email }})
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -81,10 +89,11 @@
       <button 
         class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed" 
         (click)="onSave()" 
-        [disabled]="!formData.name.trim() || !formData.headId"
+        [disabled]="!formData.name.trim() || !formData.headId || !formData.directorId"
       >
         Create Committee
       </button>
     </div>
   </div>
 </div>
+}

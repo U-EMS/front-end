@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ApiService } from '../../../core/services/api.service';
 import { User } from '../../../core/models/user.model';
 
@@ -13,8 +14,14 @@ export class UserService {
     return this.apiService.get<User[]>('/admin/students');
   }
 
-  getUserById(id: number): Observable<User> {
-    return this.apiService.get<User>(`/admin/students/${id}`);
+  getUserById(id: number): Observable<User | null> {
+    // Use admin students endpoint and filter for specific user
+    return this.apiService.get<User[]>('/admin/students').pipe(
+      map((students: User[]) => {
+        const foundUser = students.find((student: User) => student.id === id);
+        return foundUser || null;
+      })
+    );
   }
 
   getAllUsers(): Observable<User[]> {

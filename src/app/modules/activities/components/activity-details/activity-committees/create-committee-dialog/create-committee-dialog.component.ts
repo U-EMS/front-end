@@ -47,7 +47,7 @@ export class CreateCommitteeDialogComponent implements OnInit {
   }
 
   onSave(): void {
-    if (this.formData.name.trim() && this.formData.headId) {
+    if (this.formData.name.trim() && this.formData.headId && this.formData.directorId) {
       const committeeData = {
         name: this.formData.name.trim(),
         description: this.formData.description.trim(),

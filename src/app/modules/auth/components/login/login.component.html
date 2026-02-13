@@ -27,10 +27,16 @@
           class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
           placeholder="Enter your email"
         />
-        <div *ngIf="submitted && f['email'].errors" class="text-red-400 text-sm mt-2 font-medium">
-          <span *ngIf="f['email'].errors['required']">Email is required</span>
-          <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
-        </div>
+        @if (submitted && f['email'].errors) {
+          <div class="text-red-400 text-sm mt-2 font-medium">
+            @if (f['email'].errors['required']) {
+              <span>Email is required</span>
+            }
+            @if (f['email'].errors['email']) {
+              <span>Please enter a valid email</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="flex flex-col gap-2">
@@ -43,21 +49,27 @@
           class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
           placeholder="Enter your password"
         />
-        <div *ngIf="submitted && f['password'].errors" class="text-red-400 text-sm mt-2 font-medium">
-          Password is required
-        </div>
+        @if (submitted && f['password'].errors) {
+          <div class="text-red-400 text-sm mt-2 font-medium">
+            Password is required
+          </div>
+        }
       </div>
 
       <div class="flex flex-col gap-2">
         <button type="submit" [disabled]="loading" class="bg-white/20 border border-white/30 rounded-xl py-4 text-white font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wide text-sm relative overflow-hidden flex items-center justify-center gap-2 hover:bg-white/30 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(0,0,0,0.2)] active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
-          <span *ngIf="loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          @if (loading) {
+            <span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          }
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </div>
 
-      <div *ngIf="error" class="bg-red-500/20 border border-red-500/30 rounded-xl p-4 text-white text-sm text-center backdrop-blur-sm font-medium">
-        {{ error }}
-      </div>
+      @if (error) {
+        <div class="bg-red-500/20 border border-red-500/30 rounded-xl p-4 text-white text-sm text-center backdrop-blur-sm font-medium">
+          {{ error }}
+        </div>
+      }
     </form>
 
     <div class="mt-8 text-center flex flex-col gap-3">

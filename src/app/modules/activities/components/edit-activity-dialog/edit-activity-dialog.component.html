@@ -1,5 +1,6 @@
+@if (isVisible) {
 <!-- Backdrop -->
-<div *ngIf="isVisible" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] backdrop-blur-sm animate-fade-in" (click)="onBackdropClick($event)">
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] backdrop-blur-sm animate-fade-in" (click)="onBackdropClick($event)">
   <!-- Dialog -->
   <div class="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.3)] w-[90%] max-w-[500px] max-h-[90vh] overflow-hidden animate-slide-in">
     <!-- Header -->
@@ -55,9 +56,11 @@
             required
           >
             <option value="">Select a category</option>
-            <option *ngFor="let category of categories" [value]="category">
-              {{ category }}
-            </option>
+            @for (category of categories; track category) {
+              <option [value]="category">
+                {{ category }}
+              </option>
+            }
           </select>
         </div>
 
@@ -104,3 +107,4 @@
     </div>
   </div>
 </div>
+}

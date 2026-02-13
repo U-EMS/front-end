@@ -11,7 +11,8 @@ export interface User {
   cvAttachment?: string;
   profileImage?: string;
   collageId?: string; // Make optional
-  roles: string[]; // Changed from Role[] to string[] to match backend DTO
+  role?: string; // Single role from backend
+  roles?: string[]; // Multiple roles (for future compatibility)
   major?: string; // Added major field from backend DTO
   createdAt?: string;
   updatedAt?: string;

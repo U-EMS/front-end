@@ -209,7 +209,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
 
   isSuperAdmin(): boolean {
     const userRole = this.authService.getUserRole();
-    return userRole === 'super_admin';
+    return userRole === 'ROLE_ADMIN';
   }
 
   getPresidentInitials(fullName?: string): string {

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../../../core/services/api.service';
+import { ActivityService } from '../../../../../core/services/activity.service';
 
 interface ActivityStructure {
   president: {
@@ -33,6 +34,7 @@ interface ActivityStructure {
 })
 export class ActivityStructureComponent implements OnInit, OnDestroy {
   @Input() activityId!: number;
+  @Input() isCurrentUserPresident: boolean = false;
 
   structure: ActivityStructure = {
     president: null,
@@ -45,7 +47,7 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
   error: string | null = null;
   private destroy$ = new Subject<void>();
 
-  constructor(private apiService: ApiService) { }
+  constructor(private apiService: ApiService, private activityService: ActivityService) { }
 
   ngOnInit(): void {
     if (this.activityId) {
@@ -98,8 +100,18 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe({
       next: (directors: any[]) => {
-        // Don't add activity directors for now - we'll only show committee directors
-        // this.structure.directors = directors || [];
+        // Add activity directors
+        if (directors && directors.length > 0) {
+          this.structure.directors = directors.map(director => ({
+            activityId: this.activityId,
+            directorId: director.directorId,
+            directorFullName: director.directorFullName,
+            directorEmail: director.directorEmail || '',
+            positionName: director.positionName || 'Activity Director',
+            jobDescription: director.jobDescription || 'Activity Director',
+            assignedAt: director.assignedAt || new Date().toISOString()
+          }));
+        }
 
         // Load committees to get committee directors
         this.loadCommittees();
@@ -188,5 +200,26 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
     }
     const index = Math.abs(hash % colors.length);
     return colors[index];
+  }
+
+  removeDirector(directorId: number): void {
+    if (!this.isCurrentUserPresident) {
+      return; // Only presidents can remove directors
+    }
+
+    if (confirm('Are you sure you want to remove this director from the activity?')) {
+      this.activityService.removeDirector(this.activityId, directorId).pipe(
+        takeUntil(this.destroy$)
+      ).subscribe({
+        next: () => {
+          // Refresh the directors list
+          this.loadDirectors();
+        },
+        error: (err) => {
+          console.error('Error removing director:', err);
+          // Could show error message here
+        }
+      });
+    }
   }
 }
