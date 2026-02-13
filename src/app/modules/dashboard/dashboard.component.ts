@@ -1,13 +1,14 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { User } from '../../../../core/models/user.model';
-import { AuthService } from '../../../../core/services/auth.service';
-import { DashboardService } from '../../services/dashboard.service';
-import { DashboardStats, Event } from '../../../../core/models/dashboard.model';
-import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { catchError } from 'rxjs/operators';
 import { of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { HeaderComponent } from '../../shared/components/header/header.component';
+import { User } from '../../core/models';
+import { DashboardStats, Event } from '../../core/models/dashboard.model';
+import { AuthService } from '../../core/services/auth.service';
+import { DashboardService } from './services/dashboard.service';
+
 
 @Component({
     selector: 'app-dashboard',
@@ -57,7 +58,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.error = null;
 
         // Load all dashboard data in parallel
-      
+
 
         // Load student activities count
         this.dashboardService.getStudentActivitiesCount().pipe(
@@ -75,7 +76,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 this.error = 'Failed to load upcoming events';
                 return of([]);
             })
-        ).subscribe(events => {
+        ).subscribe((events: Event[]) => {
             this.upcomingEventsList = events;
             this.loading = false;
         });

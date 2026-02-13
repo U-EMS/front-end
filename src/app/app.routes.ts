@@ -7,7 +7,7 @@ import { RegisterComponent } from './modules/auth/components/register/register.c
 import { VerifyOtpComponent } from './modules/auth/components/verify-otp/verify-otp.component';
 import { ForgotPasswordComponent } from './modules/auth/components/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './modules/auth/components/reset-password/reset-password.component';
-import { DashboardComponent } from './modules/admin/components/dashboard/dashboard.component';
+import { DashboardComponent } from './modules/dashboard/dashboard.component';
 import { ActivityListComponent } from './modules/activities/components/activity-list/activity-list.component';
 import { ActivityDetailsComponent } from './modules/activities/components/activity-details/activity-details.component';
 import { StudentListComponent } from './modules/students/components/student-list/student-list.component';

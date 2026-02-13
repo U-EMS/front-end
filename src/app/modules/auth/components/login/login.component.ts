@@ -11,7 +11,6 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
   imports: [ReactiveFormsModule, CommonModule, RouterLink]
 })
 export class LoginComponent implements OnInit {
