@@ -52,4 +52,12 @@ export class ActivityService {
   getActivityMembers(activityId: number): Observable<any[]> {
     return this.apiService.get<any[]>(`/student-activities/${activityId}/members`);
   }
+
+  updateActivityEnabledStatus(activityId: number, enabled: boolean): Observable<Activity> {
+    return this.apiService.patch<Activity>(`/student-activities/${activityId}/enabled`, { enabled });
+  }
+
+  getActivitiesCount(): Observable<number> {
+    return this.apiService.get<number>('/student-activities/count');
+  }
 }

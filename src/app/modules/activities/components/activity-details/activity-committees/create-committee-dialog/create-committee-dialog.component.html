@@ -19,10 +19,15 @@
           name="committeeName"
           type="text"
           class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+          [class.border-red-500]="nameError"
           [(ngModel)]="formData.name"
+          (input)="onNameChange()"
           placeholder="Enter committee name"
           required
         />
+        @if (nameError) {
+          <p class="mt-2 text-sm text-red-600">{{ nameError }}</p>
+        }
       </div>
 
       <div class="mb-5 last:mb-0">
@@ -61,15 +66,14 @@
       </div>
 
       <div class="mb-5 last:mb-0">
-        <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director *</label>
+        <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director</label>
         <select
           id="committee-director"
           name="committeeDirector"
           class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
           [(ngModel)]="formData.directorId"
-          required
         >
-          <option value="">Select a committee director</option>
+          <option value="">No director assigned (optional)</option>
           @if (loadingStudents) {
             <option value="" disabled>Loading students...</option>
           }
@@ -89,7 +93,7 @@
       <button 
         class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed" 
         (click)="onSave()" 
-        [disabled]="!formData.name.trim() || !formData.headId || !formData.directorId"
+        [disabled]="!formData.name.trim() || !formData.headId || nameError"
       >
         Create Committee
       </button>

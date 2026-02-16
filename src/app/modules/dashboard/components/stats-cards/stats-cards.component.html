@@ -1,0 +1,10 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+  @for (card of statsCards; track card.title) {
+    <app-stats-card
+      [title]="card.title"
+      [value]="card.value"
+      [icon]="card.icon"
+      [gradientClass]="card.gradientClass">
+    </app-stats-card>
+  }
+</div>

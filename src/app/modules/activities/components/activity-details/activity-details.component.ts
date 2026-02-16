@@ -3,18 +3,20 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, switchMap, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { Activity } from '../../../../core/models/activity.model';
+import { Activity, ActivityCategory } from '../../../../core/models/activity.model';
 import { ActivityService } from '../../../../core/services/activity.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { ActivityCommitteesComponent } from "./activity-committees/activity-committees.component";
 import { ActivityStructureComponent } from "./activity-structure/activity-structure.component";
 import { AddDirectorDialogComponent } from "./add-director-dialog/add-director-dialog.component";
+import { ActivityCardComponent } from '../activity-list/activity-card/activity-card.component';
+import { ActivityActionsComponent } from './activity-actions/activity-actions.component';
 
 @Component({
   selector: 'app-activity-details',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent, AddDirectorDialogComponent],
+  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent, AddDirectorDialogComponent, ActivityCardComponent, ActivityActionsComponent],
   templateUrl: './activity-details.component.html'
 })
 export class ActivityDetailsComponent implements OnInit {
@@ -24,6 +26,8 @@ export class ActivityDetailsComponent implements OnInit {
   error: string | null = null;
   showAddDirectorDialog = false;
   isCurrentUserPresident = false;
+  categories: ActivityCategory[] = [];
+  activitiesCount: number = 18; // Using the same value as in the original header
 
   constructor(
     private route: ActivatedRoute,
@@ -33,12 +37,25 @@ export class ActivityDetailsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.loadCategories();
     this.loadActivityData();
 
     // Refresh data when route parameters change (e.g., when navigating back after edit)
     this.route.paramMap.subscribe(() => {
       this.loadActivityData();
     });
+  }
+
+  loadCategories(): void {
+    // Static categories matching the activity list component
+    this.categories = [
+      { id: 1, name: 'technology', description: 'Technology related activities', color: '#3b82f6' },
+      { id: 2, name: 'sports', description: 'Sports and fitness activities', color: '#10b981' },
+      { id: 3, name: 'arts', description: 'Arts and creative activities', color: '#f59e0b' },
+      { id: 4, name: 'Academic', description: 'Academic and educational activities', color: '#8b5cf6' },
+      { id: 5, name: 'social', description: 'Social and community activities', color: '#ef4444' },
+      { id: 6, name: 'cultural', description: 'Cultural and diversity activities', color: '#ec4899' }
+    ];
   }
 
   private loadActivityData(): void {
@@ -234,6 +251,18 @@ export class ActivityDetailsComponent implements OnInit {
     } else {
       this.isCurrentUserPresident = false;
     }
+  }
+
+  viewActivityDetails(activityId: number): void {
+    // Already on the details page, so no navigation needed
+    // Could scroll to top or refresh if needed
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  editActivity(activity: Activity, event: MouseEvent): void {
+    event.stopPropagation();
+    // Implement edit functionality if needed
+    console.log('Edit activity:', activity);
   }
 
   openAddDirectorDialog(): void {

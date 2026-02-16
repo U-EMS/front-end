@@ -8,6 +8,8 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { RoleService, CurrentUserRolesResponse } from '../../../../core/services/role.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { EditProfileDialogComponent } from './edit-profile-dialog/edit-profile-dialog.component';
+import { environments } from '../../../../../environments/environment';
+import { CvService } from '../../../../core/services/cv.service';
 
 @Component({
   selector: 'app-student-profile',
@@ -31,7 +33,8 @@ export class StudentProfile implements OnInit {
     private router: Router,
     private userService: UserService,
     private authService: AuthService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private cvService: CvService
   ) { }
 
   ngOnInit(): void {
@@ -87,6 +90,13 @@ export class StudentProfile implements OnInit {
       next: (user: User | null) => {
         console.log('Fresh user data loaded:', user);
         if (user) {
+          // Ensure CV attachment URL is properly set
+          if (!user.cvAttachment && user.id) {
+            // If CV exists but not in response, construct the URL
+            user.cvAttachment = `${environments.apiUrl}/users/${user.id}/cv`;
+          }
+
+          console.log('User data with CV:', user);
           this.student$ = of(user);
 
           // Load detailed role information
@@ -130,11 +140,27 @@ export class StudentProfile implements OnInit {
 
   onProfileUpdated(): void {
     this.closeEditDialog();
-    // Refresh the current user data from the backend
+    // Refresh current user data from backend
     if (this.isCurrentUserProfile) {
+      console.log('Refreshing profile data after CV upload...');
       this.loadCurrentUserData();
+
+      // Also refresh the student observable to ensure CV attachment is updated
+      setTimeout(() => {
+        this.authService.refreshCurrentUser().subscribe({
+          next: (user: User | null) => {
+            if (user) {
+              console.log('User data after refresh:', user);
+              this.student$ = of(user);
+            }
+          },
+          error: (err) => {
+            console.error('Error refreshing user data:', err);
+          }
+        });
+      }, 500); // Small delay to ensure backend has processed the CV upload
     } else {
-      // Refresh the student data by ID
+      // Refresh student data by ID
       this.student$ = this.userService.getUserById(this.currentUserData?.id);
     }
   }
@@ -159,5 +185,28 @@ export class StudentProfile implements OnInit {
     };
 
     return roleMap[role] || role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  }
+
+  downloadCv(student: User): void {
+    if (!student?.id) {
+      return;
+    }
+
+    this.cvService.getCv(student.id).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${student.fullName}_CV.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err: any) => {
+        console.error('Error downloading CV:', err);
+        alert('Failed to download CV. Please try again.');
+      }
+    });
   }
 }

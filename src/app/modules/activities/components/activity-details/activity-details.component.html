@@ -1,19 +1,17 @@
 <app-header></app-header>
 
-<div class="min-h-screen bg-white p-8">
-  <!-- Activity Header -->
+<div class="min-h-screen bg-white p-12">
+  <!-- Activity Card Header -->
   @if (!loading && !error && activity) {
-    <div class="bg-gradient-to-br from-violet-500 to-violet-600 rounded-2xl p-8 flex items-center gap-6 mb-8 shadow-[0_10px_25px_-5px_rgba(139,92,246,0.25)] border border-violet-500/20">
-      <div class="flex-1 text-white">
-        <h1 class="text-3xl font-bold mb-2 leading-tight">{{ activity.name }}</h1>
-        <p class="text-lg mb-4 opacity-90 leading-relaxed">{{ activity.description || 'Fostering innovation and excellence' }}</p>
-        <div class="flex items-center gap-6 flex-wrap">
-          <span class="text-sm font-medium opacity-90">342 Members</span>
-          <span class="text-sm font-medium opacity-90">18 Events</span>
-          <span class="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-[10px] border border-white/20 uppercase tracking-wide">{{ activity.category || 'General' }}</span>
-        </div>
-      </div>
-    </div>
+    <app-activity-card
+      [activity]="activity"
+      [categories]="categories"
+      [activitiesCount]="activitiesCount"
+      [isCurrentUserPresident]="isCurrentUserPresident"
+      [headerMode]="true"
+      (cardClick)="viewActivityDetails(activity.id)"
+      (editClick)="editActivity($event.activity, $event.event)">
+    </app-activity-card>
   }
 
   <!-- Loading State -->
@@ -40,59 +38,44 @@
   <!-- Activity Details -->
   <div *ngIf="activity$ | async as activity; else loadingOrError" class="animate-fade-in">
     <!-- Main Content -->
-    <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_460px] gap-12">
       <!-- Left Content Container -->
-      <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-10">
         <!-- Description Card -->
-        <div class="bg-white rounded-2xl p-8 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100">
-          <h2 class="text-xl font-semibold text-gray-900 mb-4">About this Activity</h2>
+        <div class="bg-white rounded-2xl p-12 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100">
+          <h2 class="text-3xl font-semibold text-gray-900 mb-6">About this Activity</h2>
           
           <!-- Vision Section -->
-          <div class="mb-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-2">Vision</h3>
-            <p class="text-gray-600 leading-relaxed">{{ activity?.vision || 'No vision statement available.' }}</p>
+          <div class="mb-8">
+            <h3 class="text-2xl font-medium text-gray-900 mb-4">Vision</h3>
+            <p class="text-gray-600 leading-relaxed text-lg">{{ activity?.vision || 'No vision statement available.' }}</p>
           </div>
           
           <!-- Mission Section -->
-          <div class="mb-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-2">Mission</h3>
-            <p class="text-gray-600 leading-relaxed">{{ activity?.mission || 'No mission statement available.' }}</p>
+          <div class="mb-8">
+            <h3 class="text-2xl font-medium text-gray-900 mb-4">Mission</h3>
+            <p class="text-gray-600 leading-relaxed text-lg">{{ activity?.mission || 'No mission statement available.' }}</p>
           </div>
           
           <!-- Objectives Section -->
           <div>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">Objectives</h3>
-            <p class="text-gray-600 leading-relaxed">{{ activity.description || 'No objectives available.' }}</p>
+            <h3 class="text-2xl font-medium text-gray-900 mb-4">Objectives</h3>
+            <p class="text-gray-600 leading-relaxed text-lg">{{ activity.description || 'No objectives available.' }}</p>
           </div>
         </div>
         <app-activity-committees [activityId]="activity.id"></app-activity-committees>
       </div>
 
       <!-- Right Sidebar -->
-      <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-10">
         <!-- Activity Structure -->
         <app-activity-structure [activityId]="activity.id" [isCurrentUserPresident]="isCurrentUserPresident"></app-activity-structure>
 
         <!-- Actions Card -->
-        <div class="bg-white rounded-2xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100">
-          <div class="flex flex-col gap-3">
-            <!-- Add Director Button - Only for presidents -->
-            @if (isCurrentUserPresident) {
-              <button 
-                class="flex items-center justify-center gap-3 p-4 bg-green-500 text-white font-semibold rounded-xl cursor-pointer transition-all duration-300 shadow-[0_4px_15px_rgba(34,197,94,0.3)] hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(34,197,94,0.4)]"
-                (click)="openAddDirectorDialog()"
-                title="Add Activity Director">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="m22 21-3-3"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-                Add Director
-              </button>
-            }
-          </div>
-        </div>
+        <app-activity-actions
+          [isCurrentUserPresident]="isCurrentUserPresident"
+          (addDirectorClick)="openAddDirectorDialog()">
+        </app-activity-actions>
       </div>
     </div>
   </div>

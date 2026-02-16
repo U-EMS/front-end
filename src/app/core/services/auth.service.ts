@@ -169,6 +169,11 @@ export class AuthService {
     return user?.roles?.[0] || null;
   }
 
+  isSuperAdmin(): boolean {
+    const userRole = this.getUserRole();
+    return userRole === 'ROLE_ADMIN' || userRole === 'ADMIN';
+  }
+
   private loadUserFromToken(): void {
     const token = this.tokenStorage.getToken();
 

@@ -311,4 +311,20 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
       });
     }
   }
+
+  deleteCommittee(committeeId: number): void {
+    if (confirm('Are you sure you want to delete this committee? This action can be undone.')) {
+      // Remove committee from frontend only (no backend call)
+      this.committeesWithMemberCount = this.committeesWithMemberCount.filter(
+        committee => committee.id !== committeeId
+      );
+
+      // Also update the original committees array
+      this.committees = this.committees.filter(
+        committee => committee.id !== committeeId
+      );
+
+      console.log('Committee removed from frontend:', committeeId);
+    }
+  }
 }

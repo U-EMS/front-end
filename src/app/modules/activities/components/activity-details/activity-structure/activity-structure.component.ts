@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../../../core/services/api.service';
-import { ActivityService } from '../../../../../core/services/activity.service';
 
 interface ActivityStructure {
   president: {
@@ -47,7 +46,7 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
   error: string | null = null;
   private destroy$ = new Subject<void>();
 
-  constructor(private apiService: ApiService, private activityService: ActivityService) { }
+  constructor(private apiService: ApiService) { }
 
   ngOnInit(): void {
     if (this.activityId) {
@@ -113,10 +112,10 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
           }));
         }
 
-        // Load committees to get committee directors
+        // Load committees for committee heads section
         this.loadCommittees();
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error loading directors:', err);
         this.loadCommittees(); // Continue with committees loading
       }
@@ -131,7 +130,7 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
         this.structure.totalCommittees = committees?.length || 0;
 
         if (committees && committees.length > 0) {
-          // Load member counts for each committee and extract directors
+          // Load member counts for each committee and extract heads
           const committeeDataPromises = committees.map(async (committee) => {
             let memberCount = 0;
 
@@ -142,25 +141,12 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
               console.error(`Error loading member count for committee ${committee.id}:`, error);
             }
 
-            // Extract committee head
+            // Extract committee head only
             const headData = {
               fullName: committee.head?.fullName || 'No Head Assigned',
               committeeName: committee.name || 'Unknown Committee',
               memberCount: memberCount
             };
-
-            // Extract committee director if exists and add to directors array
-            if (committee.director) {
-              this.structure.directors.push({
-                activityId: this.activityId,
-                directorId: committee.director.id || committee.directorId,
-                directorFullName: committee.director.fullName,
-                directorEmail: committee.director.email || '',
-                positionName: `Director of ${committee.name || 'Unknown Committee'}`,
-                jobDescription: `Committee director for ${committee.name || 'Unknown Committee'}`,
-                assignedAt: new Date().toISOString()
-              });
-            }
 
             return headData;
           });
@@ -170,7 +156,7 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
 
         this.loading = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error loading committees:', err);
         this.error = 'Failed to load committees.';
         this.loading = false;
@@ -208,14 +194,14 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
     }
 
     if (confirm('Are you sure you want to remove this director from the activity?')) {
-      this.activityService.removeDirector(this.activityId, directorId).pipe(
+      this.apiService.delete<any>(`/student-activities/${this.activityId}/directors/${directorId}`).pipe(
         takeUntil(this.destroy$)
       ).subscribe({
         next: () => {
           // Refresh the directors list
           this.loadDirectors();
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error('Error removing director:', err);
           // Could show error message here
         }

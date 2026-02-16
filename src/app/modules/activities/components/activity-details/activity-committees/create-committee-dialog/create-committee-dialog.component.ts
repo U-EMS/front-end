@@ -13,6 +13,7 @@ import { Observable } from 'rxjs';
 export class CreateCommitteeDialogComponent implements OnInit {
   @Input() isVisible: boolean = false;
   @Input() activityId: number | null = null;
+  @Input() existingCommittees: any[] = []; // Add input for existing committees
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<any>();
 
@@ -25,6 +26,7 @@ export class CreateCommitteeDialogComponent implements OnInit {
 
   students: any[] = [];
   loadingStudents = false;
+  nameError: string = ''; // Add error message for name validation
 
   constructor(private committeeService: CommitteeService) { }
 
@@ -46,14 +48,38 @@ export class CreateCommitteeDialogComponent implements OnInit {
     });
   }
 
+  validateCommitteeName(): void {
+    const trimmedName = this.formData.name.trim();
+    this.nameError = '';
+
+    if (trimmedName) {
+      // Check if name already exists (case-insensitive)
+      const isDuplicate = this.existingCommittees.some(committee =>
+        committee.name.toLowerCase() === trimmedName.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        this.nameError = 'A committee with this name already exists';
+      }
+    }
+  }
+
+  onNameChange(): void {
+    this.validateCommitteeName();
+  }
+
   onSave(): void {
-    if (this.formData.name.trim() && this.formData.headId && this.formData.directorId) {
+    this.validateCommitteeName();
+
+    if (this.formData.name.trim() &&
+      this.formData.headId &&
+      !this.nameError) {
       const committeeData = {
         name: this.formData.name.trim(),
         description: this.formData.description.trim(),
         activityId: this.activityId,
         headId: this.formData.headId,
-        directorId: this.formData.directorId
+        directorId: this.formData.directorId // Will be null if not selected
       };
       this.save.emit(committeeData);
     }
@@ -71,5 +97,6 @@ export class CreateCommitteeDialogComponent implements OnInit {
       headId: null,
       directorId: null
     };
+    this.nameError = ''; // Clear error message
   }
 }

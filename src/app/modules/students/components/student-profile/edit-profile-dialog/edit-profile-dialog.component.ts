@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../../services/user.service';
+import { CvService } from '../../../../../core/services/cv.service';
 
 @Component({
   selector: 'app-edit-profile-dialog',
@@ -29,9 +30,12 @@ export class EditProfileDialogComponent {
   loading = false;
   error: string | null = null;
   isFormValid = false;
+  selectedCvFile: File | null = null;
+  cvUploadProgress = 0;
 
   constructor(
-    private userService: UserService
+    private userService: UserService,
+    private cvService: CvService
   ) { }
 
   ngOnInit(): void {
@@ -124,11 +128,17 @@ export class EditProfileDialogComponent {
       collageId: this.formData.collageId.trim() || null
     };
 
+    // Update profile first
     this.userService.updateUserProfile(this.userData.id, updateData).subscribe({
       next: () => {
-        this.loading = false;
-        this.profileUpdated.emit();
-        this.closeDialog();
+        // Then upload CV if selected
+        if (this.selectedCvFile) {
+          this.uploadCv();
+        } else {
+          this.loading = false;
+          this.profileUpdated.emit();
+          this.closeDialog();
+        }
       },
       error: (err: any) => {
         console.error('Error updating profile:', err);
@@ -138,9 +148,77 @@ export class EditProfileDialogComponent {
     });
   }
 
+  onCvSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file && file.type === 'application/pdf') {
+      this.selectedCvFile = file;
+    } else if (file) {
+      alert('Please select a PDF file for your CV.');
+      event.target.value = '';
+    }
+  }
+
+  uploadCv(): void {
+    if (!this.selectedCvFile || !this.userData?.id) {
+      return;
+    }
+
+    console.log('Uploading CV for user:', this.userData.id, 'File:', this.selectedCvFile.name);
+
+    this.cvService.uploadCv(this.userData.id, this.selectedCvFile).subscribe({
+      next: (response) => {
+        console.log('CV upload successful:', response);
+
+        // Manually update user data with CV URL
+        const cvUrl = this.cvService.getCvUrl(this.userData.id);
+        this.userData.cvAttachment = cvUrl;
+
+        console.log('Updated user CV URL:', cvUrl);
+
+        this.loading = false;
+        this.profileUpdated.emit();
+        this.closeDialog();
+
+        // Reload page after successful CV upload
+        setTimeout(() => {
+          window.location.reload();
+        }, 500);
+      },
+      error: (err: any) => {
+        console.error('Error uploading CV:', err);
+        this.error = 'Failed to upload CV. Please try again.';
+        this.loading = false;
+      }
+    });
+  }
+
+  downloadCurrentCv(): void {
+    if (!this.userData?.id) {
+      return;
+    }
+
+    this.cvService.getCv(this.userData.id).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${this.userData.fullName}_CV.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err: any) => {
+        console.error('Error downloading CV:', err);
+        alert('Failed to download CV. Please try again.');
+      }
+    });
+  }
+
   closeDialog(): void {
     this.isVisible = false;
     this.error = null;
+    this.selectedCvFile = null;
     this.close.emit();
   }
 

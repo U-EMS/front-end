@@ -4,6 +4,7 @@ import { catchError } from 'rxjs/operators';
 import { of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { HeaderComponent } from '../../shared/components/header/header.component';
+import { StatsCardsComponent } from './components/stats-cards/stats-cards.component';
 import { User } from '../../core/models';
 import { DashboardStats, Event } from '../../core/models/dashboard.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -13,7 +14,7 @@ import { DashboardService } from './services/dashboard.service';
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CommonModule, DatePipe, HeaderComponent],
+    imports: [CommonModule, DatePipe, HeaderComponent, StatsCardsComponent],
     templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit, OnDestroy {

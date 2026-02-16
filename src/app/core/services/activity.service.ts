@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { Activity, ActivityCategory } from '../models/activity.model';
+import { ActivityDirector } from '../models/activity-director.model';
 
 export interface ActivityCreateRequest {
   name: string;
@@ -63,5 +64,13 @@ export class ActivityService {
 
   getActivitiesCount(): Observable<number> {
     return this.apiService.get<number>('/student-activities/count');
+  }
+
+  getDirectorsByActivity(activityId: number): Observable<ActivityDirector[]> {
+    return this.apiService.get<ActivityDirector[]>(`/student-activities/${activityId}/directors`);
+  }
+
+  updateActivityEnabledStatus(activityId: number, enabled: boolean): Observable<Activity> {
+    return this.apiService.patch<Activity>(`/student-activities/${activityId}/enabled`, { enabled });
   }
 }

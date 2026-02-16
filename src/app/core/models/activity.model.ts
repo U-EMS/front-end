@@ -9,6 +9,7 @@ export interface Activity {
   updatedAt: string;
   createdBy: string;
   isActive: boolean;
+  enabled: boolean;
   maxMembers?: number;
   meetingSchedule?: string;
   requirements?: string[];

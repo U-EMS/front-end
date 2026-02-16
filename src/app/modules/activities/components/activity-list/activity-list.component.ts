@@ -11,11 +11,12 @@ import { ApiService } from '../../../../core/services/api.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { ActivityCreateComponent } from '../activity-create/activity-create.component';
 import { EditActivityDialogComponent } from '../edit-activity-dialog/edit-activity-dialog.component';
+import { ActivityCardComponent } from './activity-card/activity-card.component';
 
 @Component({
   selector: 'app-activity-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent, ActivityCardComponent],
   templateUrl: './activity-list.component.html',
 })
 export class ActivityListComponent implements OnInit, OnDestroy {
@@ -123,6 +124,12 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   private applyFilters(): void {
     let filtered = this.allActivities;
 
+    // Apply enabled/disabled filter based on user role
+    if (!this.authService.isSuperAdmin()) {
+      // For non-admin users, only show enabled activities
+      filtered = filtered.filter(activity => activity.enabled !== false);
+    }
+
     // Apply category filter
     if (this.selectedCategory !== 'all') {
       filtered = filtered.filter(activity =>
@@ -208,32 +215,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   }
 
   isSuperAdmin(): boolean {
-    const userRole = this.authService.getUserRole();
-    return userRole === 'ROLE_ADMIN';
-  }
-
-  getPresidentInitials(fullName?: string): string {
-    if (!fullName) return 'N/A';
-    const names = fullName.split(' ');
-    if (names.length >= 2) {
-      return `${names[0][0]}${names[1][0]}`.toUpperCase();
-    }
-    return names[0][0].toUpperCase();
-  }
-
-  getPresidentName(activity: Activity): string {
-    // First try the presidentName field
-    if (activity.presidentName) {
-      return activity.presidentName;
-    }
-
-    // Fallback: try to get from nested president object
-    if (activity.president?.fullName) {
-      return activity.president.fullName;
-    }
-
-    // If no name available, return placeholder
-    return 'No President';
+    return this.authService.isSuperAdmin();
   }
 
   // Check if current user is the president of this activity
@@ -287,6 +269,40 @@ export class ActivityListComponent implements OnInit, OnDestroy {
       error: (err: any) => {
         console.error('Error updating activity:', err);
         console.error('Error details:', err.error);
+        // Handle error (show toast, etc.)
+      }
+    });
+  }
+
+  // Toggle activity enabled/disabled status (super admin only)
+  toggleActivityEnabled(activity: Activity, event: MouseEvent): void {
+    event.stopPropagation(); // Prevent card click navigation
+
+    if (!this.isSuperAdmin()) {
+      console.error('Only super admin can toggle activity status');
+      return;
+    }
+
+    const newStatus = !activity.enabled;
+
+    this.activityService.updateActivityEnabledStatus(activity.id, newStatus).subscribe({
+      next: (updatedActivity: any) => {
+        // Update the activity in both arrays
+        const index = this.allActivities.findIndex(a => a.id === activity.id);
+        if (index !== -1) {
+          this.allActivities[index] = { ...this.allActivities[index], enabled: newStatus };
+        }
+
+        const displayIndex = this.activities.findIndex(a => a.id === activity.id);
+        if (displayIndex !== -1) {
+          this.activities[displayIndex] = { ...this.activities[displayIndex], enabled: newStatus };
+        }
+
+        // Re-apply filters to update visibility
+        this.applyFilters();
+      },
+      error: (err: any) => {
+        console.error('Error toggling activity status:', err);
         // Handle error (show toast, etc.)
       }
     });
