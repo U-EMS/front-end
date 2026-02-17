@@ -53,21 +53,25 @@
           </svg>
         </button>
       }
-      <!-- Enabled/Disabled Toggle - Only show for super admins -->
-      @if (isSuperAdmin) {
+      <!-- Disable Button - Only show for super admins and only if activity is enabled -->
+      @if (isSuperAdmin && activity?.enabled) {
         <button 
-          class="bg-white/90 border-none rounded-lg px-2 py-1.5 cursor-pointer transition-all duration-200 backdrop-blur-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] flex items-center justify-center hover:bg-white hover:-translate-y-0.25 hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] text-xs font-semibold" 
+          class="bg-white/90 border-none rounded-lg px-2 py-1.5 cursor-pointer transition-all duration-200 backdrop-blur-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] flex items-center justify-center hover:bg-white hover:-translate-y-0.25 hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] text-xs font-semibold text-green-600" 
           (click)="onToggleEnabled($event)"
-          [title]="activity?.enabled ? 'Disable Activity' : 'Enable Activity'"
-          [class.text-green-600]="activity?.enabled"
-          [class.text-red-600]="!activity?.enabled"
+          title="Disable Activity"
         >
-          @if (activity?.enabled) {
-            Enabled
-          } @else {
-            Disabled
-          }
+          Enabled
         </button>
+      }
+      
+      <!-- Disabled Status - Show for super admins when activity is disabled (non-clickable) -->
+      @if (isSuperAdmin && !activity?.enabled) {
+        <div 
+          class="bg-white/90 border-none rounded-lg px-2 py-1.5 backdrop-blur-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] flex items-center justify-center text-xs font-semibold text-red-600"
+          title="Activity is disabled"
+        >
+          Disabled
+        </div>
       }
     </div>
     

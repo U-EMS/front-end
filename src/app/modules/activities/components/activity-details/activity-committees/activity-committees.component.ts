@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -19,6 +19,7 @@ import { Activity } from '../../../../../core/models/activity.model';
 })
 export class ActivityCommitteesComponent implements OnInit, OnDestroy {
   @Input() activityId!: number;
+  @Output() openAddDirector = new EventEmitter<void>();
   committees: CommitteeResponseDTO[] = [];
   committeesWithMemberCount: Array<CommitteeResponseDTO & { memberCount: number }> = [];
   loading = true;
@@ -319,12 +320,16 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
         committee => committee.id !== committeeId
       );
 
-      // Also update the original committees array
+      // Also update original committees array
       this.committees = this.committees.filter(
         committee => committee.id !== committeeId
       );
 
       console.log('Committee removed from frontend:', committeeId);
     }
+  }
+
+  handleOpenAddDirector(): void {
+    this.openAddDirector.emit();
   }
 }

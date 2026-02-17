@@ -8,6 +8,7 @@ import { AuthService } from '../services/auth.service';
 })
 export class NavigationGuard implements CanActivate {
   private isProgrammaticNavigation = false;
+  private navigationTrigger: string | undefined = '';
 
   constructor(
     private router: Router,
@@ -17,6 +18,7 @@ export class NavigationGuard implements CanActivate {
     this.router.events.pipe(
       filter((event): event is NavigationStart => event instanceof NavigationStart)
     ).subscribe((event: NavigationStart) => {
+      this.navigationTrigger = event.navigationTrigger;
       // Check if navigation has programmatic flag
       this.isProgrammaticNavigation = event.navigationTrigger === 'imperative';
     });
@@ -27,34 +29,36 @@ export class NavigationGuard implements CanActivate {
     state: RouterStateSnapshot
   ): boolean {
     console.log('NavigationGuard - URL:', state.url);
-    console.log('NavigationGuard - Is Programmatic:', this.isProgrammaticNavigation);
     console.log('NavigationGuard - Is Logged In:', this.authService.isLoggedIn());
 
-    // If user is authenticated, prevent access to auth routes
+    // If user is authenticated and trying to access auth routes, redirect to dashboard
     if (state.url.startsWith('/auth/') && this.authService.isLoggedIn()) {
       console.log('NavigationGuard - Authenticated user accessing auth route, redirecting to dashboard');
       this.router.navigate(['/dashboard']);
       return false;
     }
 
-    // Check if this is programmatic navigation (from UI components)
-    if (this.isProgrammaticNavigation) {
-      console.log('NavigationGuard - Programmatic navigation allowed');
-      this.isProgrammaticNavigation = false; // Reset for next time
+    // If user is authenticated and accessing non-auth routes, allow access
+    if (this.authService.isLoggedIn() && !state.url.startsWith('/auth/')) {
+      console.log('NavigationGuard - Authenticated user accessing protected route, allowing access');
       return true;
     }
 
-    // Block ALL direct URL access (including auth routes)
-    // For unauthenticated users trying to access auth routes via URL, redirect to login
-    if (state.url.startsWith('/auth/')) {
-      console.log('NavigationGuard - Direct URL access to auth, redirecting to login');
+    // If user is not authenticated and accessing auth routes, allow access
+    if (!this.authService.isLoggedIn() && state.url.startsWith('/auth/')) {
+      console.log('NavigationGuard - Unauthenticated user accessing auth route, allowing access');
+      return true;
+    }
+
+    // If user is not authenticated and accessing protected routes, redirect to login
+    if (!this.authService.isLoggedIn() && !state.url.startsWith('/auth/')) {
+      console.log('NavigationGuard - Unauthenticated user accessing protected route, redirecting to login');
       this.router.navigate(['/auth/login']);
       return false;
     }
 
-    // For authenticated users trying to access other routes via URL, redirect to dashboard
-    console.log('NavigationGuard - Direct URL access blocked, redirecting to dashboard');
-    this.router.navigate(['/dashboard']);
-    return false;
+    // Default case - allow access
+    console.log('NavigationGuard - Default case, allowing access');
+    return true;
   }
 }

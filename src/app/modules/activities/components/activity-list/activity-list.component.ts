@@ -31,6 +31,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   showEditDialog: boolean = false;
   selectedActivity: Activity | null = null;
   activitiesCount: number = 0;
+  enabledFilter: string = 'all'; // 'all', 'enabled', 'disabled'
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -121,11 +122,22 @@ export class ActivityListComponent implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
+  onEnabledFilterChange(filter: string): void {
+    this.enabledFilter = filter;
+    this.applyFilters();
+  }
+
   private applyFilters(): void {
     let filtered = this.allActivities;
 
-    // Apply enabled/disabled filter based on user role
-    if (!this.authService.isSuperAdmin()) {
+    // Apply enabled/disabled filter for super admin
+    if (this.authService.isSuperAdmin() && this.enabledFilter !== 'all') {
+      if (this.enabledFilter === 'enabled') {
+        filtered = filtered.filter(activity => activity.enabled !== false);
+      } else if (this.enabledFilter === 'disabled') {
+        filtered = filtered.filter(activity => activity.enabled === false);
+      }
+    } else if (!this.authService.isSuperAdmin()) {
       // For non-admin users, only show enabled activities
       filtered = filtered.filter(activity => activity.enabled !== false);
     }
@@ -274,35 +286,38 @@ export class ActivityListComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Toggle activity enabled/disabled status (super admin only)
-  toggleActivityEnabled(activity: Activity, event: MouseEvent): void {
+  // Toggle activity status (super admin only) - only disable functionality
+  toggleActivityStatus(activity: Activity, event: MouseEvent): void {
     event.stopPropagation(); // Prevent card click navigation
 
     if (!this.isSuperAdmin()) {
-      console.error('Only super admin can toggle activity status');
+      console.error('Only super admin can disable activity');
       return;
     }
 
-    const newStatus = !activity.enabled;
+    if (!activity.enabled) {
+      // Already disabled, do nothing
+      return;
+    }
 
-    this.activityService.updateActivityEnabledStatus(activity.id, newStatus).subscribe({
+    this.activityService.updateActivityEnabledStatus(activity.id, false).subscribe({
       next: (updatedActivity: any) => {
-        // Update the activity in both arrays
+        // Update activity in both arrays
         const index = this.allActivities.findIndex(a => a.id === activity.id);
         if (index !== -1) {
-          this.allActivities[index] = { ...this.allActivities[index], enabled: newStatus };
+          this.allActivities[index] = { ...this.allActivities[index], enabled: false };
         }
 
         const displayIndex = this.activities.findIndex(a => a.id === activity.id);
         if (displayIndex !== -1) {
-          this.activities[displayIndex] = { ...this.activities[displayIndex], enabled: newStatus };
+          this.activities[displayIndex] = { ...this.activities[displayIndex], enabled: false };
         }
 
         // Re-apply filters to update visibility
         this.applyFilters();
       },
       error: (err: any) => {
-        console.error('Error toggling activity status:', err);
+        console.error('Error disabling activity:', err);
         // Handle error (show toast, etc.)
       }
     });

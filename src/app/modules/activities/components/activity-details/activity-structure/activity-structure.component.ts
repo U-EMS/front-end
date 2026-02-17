@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ApiService } from '../../../../../core/services/api.service';
+import { DirectorDetailsPopupComponent } from './director-details-popup/director-details-popup.component';
 
 interface ActivityStructure {
   president: {
@@ -28,7 +29,7 @@ interface ActivityStructure {
 @Component({
   selector: 'app-activity-structure',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DirectorDetailsPopupComponent],
   templateUrl: './activity-structure.component.html'
 })
 export class ActivityStructureComponent implements OnInit, OnDestroy {
@@ -45,6 +46,10 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
   private destroy$ = new Subject<void>();
+
+  // Popup state
+  selectedDirector: any = null;
+  showDirectorPopup = false;
 
   constructor(private apiService: ApiService) { }
 
@@ -207,5 +212,16 @@ export class ActivityStructureComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  // Popup methods
+  openDirectorPopup(director: any): void {
+    this.selectedDirector = director;
+    this.showDirectorPopup = true;
+  }
+
+  closeDirectorPopup(): void {
+    this.selectedDirector = null;
+    this.showDirectorPopup = false;
   }
 }

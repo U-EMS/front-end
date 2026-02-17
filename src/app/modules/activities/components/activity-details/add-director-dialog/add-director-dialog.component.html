@@ -22,6 +22,13 @@
       <!-- Student Selection -->
       <div class="mb-4">
         <label for="student-select" class="block mb-2 font-medium text-gray-700 text-sm">Select Student *</label>
+        <input
+          type="text"
+          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400 mb-3"
+          [(ngModel)]="studentSearchTerm"
+          (input)="filterStudents()"
+          placeholder="Search by name or email..."
+        />
         <select
           id="student-select"
           name="directorId"
@@ -33,11 +40,41 @@
           @if (loadingStudents) {
             <option value="" disabled>Loading students...</option>
           }
-          @for (student of students; track student.id) {
+          @for (student of filteredStudents; track student.id) {
             <option 
               [value]="student.id"
             >
               {{ student.fullName }} ({{ student.email }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- Committee Selection -->
+      <div class="mb-4">
+        <label for="committee-select" class="block mb-2 font-medium text-gray-700 text-sm">Assign to Committee (Optional)</label>
+        <input
+          type="text"
+          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400 mb-3"
+          [(ngModel)]="committeeSearchTerm"
+          (input)="filterCommittees()"
+          placeholder="Search by committee name..."
+        />
+        <select
+          id="committee-select"
+          name="committeeId"
+          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
+          [(ngModel)]="formData.committeeId"
+        >
+          <option value="">No committee assigned</option>
+          @if (loadingCommittees) {
+            <option value="" disabled>Loading committees...</option>
+          }
+          @for (committee of filteredActivityCommittees; track committee.id) {
+            <option 
+              [value]="committee.id"
+            >
+              {{ committee.name }}
             </option>
           }
         </select>

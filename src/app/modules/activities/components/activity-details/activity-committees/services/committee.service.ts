@@ -69,6 +69,14 @@ export class CommitteeService {
     return this.http.get<any[]>(`${this.apiUrl}/committees/all-students`, { headers: this.getHeaders() });
   }
 
+  getDirectorsByActivity(activityId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/student-activities/${activityId}/directors`, { headers: this.getHeaders() });
+  }
+
+  assignDirectorToCommittee(committeeId: number, directorId: number): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/committees/${committeeId}/director`, directorId, { headers: this.getHeaders() });
+  }
+
   deleteMemberFromCommittee(committeeId: number, memberId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/committees/${committeeId}/members/${memberId}`, { headers: this.getHeaders() });
   }

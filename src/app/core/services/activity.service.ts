@@ -71,6 +71,12 @@ export class ActivityService {
   }
 
   updateActivityEnabledStatus(activityId: number, enabled: boolean): Observable<Activity> {
-    return this.apiService.patch<Activity>(`/student-activities/${activityId}/enabled`, { enabled });
+    if (!enabled) {
+      // Use soft delete endpoint for disabling
+      return this.apiService.delete<Activity>(`/admin/student-activities/${activityId}`);
+    } else {
+      // For enabling, use PUT endpoint (if available)
+      return this.apiService.put<Activity>(`/student-activities/${activityId}/enabled`, { enabled });
+    }
   }
 }

@@ -34,7 +34,7 @@ export class CvService {
 
     return headers;
   }
-
+  
   uploadCv(userId: number, file: File): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);

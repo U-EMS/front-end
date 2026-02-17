@@ -63,7 +63,10 @@
             <p class="text-gray-600 leading-relaxed text-lg">{{ activity.description || 'No objectives available.' }}</p>
           </div>
         </div>
-        <app-activity-committees [activityId]="activity.id"></app-activity-committees>
+        <app-activity-committees 
+    [activityId]="activity.id" 
+    (openAddDirector)="openAddDirectorDialog()">
+  </app-activity-committees>
       </div>
 
       <!-- Right Sidebar -->

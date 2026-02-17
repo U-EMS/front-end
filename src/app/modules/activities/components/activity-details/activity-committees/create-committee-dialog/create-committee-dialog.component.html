@@ -44,47 +44,76 @@
 
       <div class="mb-5 last:mb-0">
         <label for="committee-head" class="block mb-2 font-medium text-gray-700 text-sm">Committee Head *</label>
-        <select
-          id="committee-head"
-          name="committeeHead"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
-          [(ngModel)]="formData.headId"
-          required
-        >
-          <option value="">Select a committee head</option>
-          @if (loadingStudents) {
-            <option value="" disabled>Loading students...</option>
+        <div class="relative">
+          <input
+            type="text"
+            class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+            [(ngModel)]="studentSearchTerm"
+            (input)="filterStudents()"
+            (focus)="showStudentDropdown = true"
+            placeholder="Search and select committee head..."
+            [value]="selectedStudent?.fullName + ' (' + selectedStudent?.email + ')' || ''"
+          />
+          @if (showStudentDropdown && (studentSearchTerm || filteredStudents.length > 0)) {
+            <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+              @if (filteredStudents.length === 0) {
+                <div class="p-3 text-gray-500 text-sm">No students found</div>
+              }
+              @for (student of filteredStudents; track student.id) {
+                <div 
+                  class="p-3 hover:bg-gray-100 cursor-pointer text-sm"
+                  (click)="selectStudent(student)"
+                >
+                  {{ student.fullName }} ({{ student.email }})
+                </div>
+              }
+            </div>
           }
-          @for (student of students; track student.id) {
-            <option 
-              [value]="student.id"
-            >
-              {{ student.fullName }} ({{ student.email }})
-            </option>
-          }
-        </select>
+        </div>
       </div>
 
       <div class="mb-5 last:mb-0">
         <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director</label>
-        <select
-          id="committee-director"
-          name="committeeDirector"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
-          [(ngModel)]="formData.directorId"
-        >
-          <option value="">No director assigned (optional)</option>
-          @if (loadingStudents) {
-            <option value="" disabled>Loading students...</option>
-          }
-          @for (student of students; track student.id) {
-            <option 
-              [value]="student.id"
-            >
-              {{ student.fullName }} ({{ student.email }})
-            </option>
-          }
-        </select>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input
+              type="text"
+              class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+              [(ngModel)]="directorSearchTerm"
+              (input)="filterDirectors()"
+              (focus)="showDirectorDropdown = true"
+              placeholder="Search and select director..."
+              [value]="selectedDirector?.directorFullName + ' (' + selectedDirector?.directorEmail + ')' || ''"
+            />
+            @if (showDirectorDropdown && (directorSearchTerm || filteredDirectors.length > 0)) {
+              <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                @if (filteredDirectors.length === 0) {
+                  <div class="p-3 text-gray-500 text-sm">No directors found</div>
+                }
+                @for (director of filteredDirectors; track director.directorId) {
+                  <div 
+                    class="p-3 hover:bg-gray-100 cursor-pointer text-sm"
+                    (click)="selectDirector(director)"
+                  >
+                    {{ director.directorFullName }} ({{ director.directorEmail }})
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <button 
+            type="button"
+            class="px-4 py-2.5 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600 transition-colors duration-200 flex items-center gap-2 whitespace-nowrap"
+            (click)="openAddDirectorDialog()"
+            title="Add new director"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Director
+          </button>
+        </div>
       </div>
     </div>
 
