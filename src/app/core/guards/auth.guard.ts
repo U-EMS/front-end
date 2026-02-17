@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
   providedIn: 'root'
 })
 export class AuthGuard implements CanActivate {
-  private allowedRoutes: string[] = ['/dashboard', '/profile', '/activities'];
+  private allowedRoutes: string[] = ['/dashboard', '/profile', '/activities', '/events'];
   private adminRoutes: string[] = ['/students'];
 
   constructor(

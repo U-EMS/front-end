@@ -178,17 +178,18 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
     return colors[index % colors.length];
   }
 
-  getMemberCountColor(count: number): { '--badge-color': string; '--badge-color-dark': string } {
+  getMemberCountColor(count: number): { '--badge-bg': string; '--badge-text': string } {
     const colors = [
-      { main: '#3b82f6', dark: '#2563eb' },  // blue
-      { main: '#8b5cf6', dark: '#7c3aed' },  // purple
-      { main: '#ec4899', dark: '#db2777' },  // pink
-      { main: '#10b981', dark: '#059669' }   // green
+      { bg: '#EFF6FF', text: '#3B82F6' }, // blue
+      { bg: '#F5F3FF', text: '#8B5CF6' }, // purple
+      { bg: '#FDF2F8', text: '#EC4899' }, // pink
+      { bg: '#ECFDF5', text: '#10B981' }  // green
     ];
+    // Use count to pick a color, or we could use index if we passed it
     const color = colors[count % colors.length];
     return {
-      '--badge-color': color.main,
-      '--badge-color-dark': color.dark
+      '--badge-bg': color.bg,
+      '--badge-text': color.text
     };
   }
 

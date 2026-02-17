@@ -1,35 +1,32 @@
-<div class="mt-8">
+
+<div class="mt-12">
   <!-- Loading State -->
   @if (loading) {
     <div class="flex flex-col items-center justify-center py-12 text-gray-600">
-      <div class="w-12 h-12 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin mb-6"></div>
-      <p class="text-base font-medium">Loading committees...</p>
+      <div class="w-12 h-12 border-4 border-gray-100 border-t-violet-500 rounded-full animate-spin mb-4"></div>
+      <p class="text-sm font-medium">Loading committees...</p>
     </div>
   }
 
   <!-- Error State -->
   @if (error) {
-    <div class="flex flex-col items-center justify-center py-12 text-red-500">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-6">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-      <p class="text-base font-medium">{{ error }}</p>
+    <div class="p-8 bg-red-50 rounded-2xl border border-red-100 text-center">
+      <p class="text-red-600 font-medium">{{ error }}</p>
     </div>
   }
 
-  <!-- Committees Grid -->
+  <!-- Committees Section in a Container -->
   @if (!loading && !error) {
-    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-      <div class="flex justify-between items-center mb-8">
-        <h2 class="text-3xl font-bold text-gray-900 relative">
-          Committees
-          <span class="absolute bottom-[-8px] left-0 w-12 h-[3px] bg-gradient-to-r from-blue-500 to-violet-500 rounded-sm"></span>
-        </h2>
+    <div class="bg-white rounded-[2rem] p-10 border border-gray-100 shadow-sm flex flex-col gap-10">
+      <!-- Section Header -->
+      <div class="flex justify-between items-center">
+        <h2 class="text-3xl font-bold text-gray-900">Committees</h2>
         @if (isCurrentUserPresident) {
-          <button class="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-violet-500 text-white border-none px-5 py-3 rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 shadow-[0_4px_12px_rgba(59,130,246,0.3)] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(59,130,246,0.4)] hover:bg-gradient-to-r hover:from-blue-600 hover:to-violet-600 active:translate-y-0" (click)="openCreateDialog()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <button 
+            (click)="openCreateDialog()"
+            class="px-5 py-2.5 bg-violet-600 text-white rounded-xl font-semibold shadow-sm hover:bg-violet-700 transition-all flex items-center gap-2"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
@@ -37,92 +34,83 @@
           </button>
         }
       </div>
-    
-    <div class="grid grid-cols-[repeat(auto-fit,314.45px)] gap-4 justify-start">
-      @for (committee of committeesWithMemberCount; track committee.id; let i = $index) {
-        <div 
-          class="bg-white rounded-xl p-5 shadow-sm border border-gray-200 relative h-[153.62px] w-[314.45px] flex flex-col transition-all duration-300 cursor-pointer overflow-hidden hover:-translate-y-1 hover:shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1),0_10px_10px_-5px_rgba(0,0,0,0.04)] hover:border-gray-300"
-          [ngStyle]="getMemberCountColor(committee.memberCount || 0)"
-          (click)="onCommitteeClick(committee)"
-        >
-        <!-- Top accent bar -->
-        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-violet-500 opacity-0 transition-opacity duration-300 hover:opacity-100"></div>
-        
-        <h3 class="text-lg font-bold text-gray-900 mb-2 leading-tight transition-colors duration-300 hover:text-blue-500">{{ committee.name || 'Unnamed Committee' }}</h3>
-        <p class="text-xs text-gray-600 mb-4 leading-relaxed flex-1 line-clamp-2 overflow-hidden text-ellipsis">{{ committee.description || 'No description available' }}</p>
-        
-        <div class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-100 transition-all duration-300 mb-2 hover:bg-gray-100 hover:border-gray-200">
-          <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs mr-3 flex-shrink-0 shadow-sm relative" [style.background-color]="getAvatarColor(committee.head?.fullName || 'No Head')">
-            <div class="absolute inset-[-2px] rounded-full bg-gradient-to-br from-white/30 to-transparent pointer-events-none"></div>
-            {{ getInitials(committee.head?.fullName || 'No Head') }}
+
+      <!-- Committees Grid (Responsive columns to control width) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (committee of committeesWithMemberCount; track committee.id) {
+          <div 
+            class="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 relative cursor-pointer flex flex-col h-full"
+            (click)="onCommitteeClick(committee)"
+          >
+            <!-- Top Row: Name and Count -->
+            <div class="flex justify-between items-start gap-4 mb-4">
+              <h3 class="text-lg font-bold text-gray-900 group-hover:text-violet-600 transition-colors leading-tight">
+                {{ committee.name }}
+              </h3>
+              <span 
+                class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap uppercase tracking-wider"
+                [style.background-color]="getMemberCountColor(committee.memberCount || 0)['--badge-bg']"
+                [style.color]="getMemberCountColor(committee.memberCount || 0)['--badge-text']"
+              >
+                {{ committee.memberCount || 0 }} members
+              </span>
+            </div>
+
+            <!-- Description -->
+            <p class="text-gray-500 text-xs leading-relaxed mb-6 line-clamp-2">
+              {{ committee.description || 'Contributing to organizational success and the smooth execution of operations.' }}
+            </p>
+
+            <!-- Bottom Row: Head Info and Actions -->
+            <div class="flex justify-between items-center mt-auto">
+              <!-- Head Info -->
+              <div class="flex items-center gap-2">
+                <div 
+                  class="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[9px] uppercase shadow-sm"
+                  [style.background-color]="getAvatarColor(committee.head?.fullName || 'N/A')"
+                >
+                  {{ getInitials(committee.head?.fullName || 'N/A') }}
+                </div>
+                <span class="text-[10px] font-medium text-gray-700 truncate max-w-[120px]">
+                  {{ committee.head?.fullName || 'No Head' }}
+                </span>
+              </div>
+
+              <!-- Admin Actions (Subtle) -->
+              <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                @if (isCurrentUserCommitteeHead(committee)) {
+                  <button (click)="openAddMemberDialog(committee.id); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-emerald-600 transition-colors" title="Add Member">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <line x1="19" y1="8" x2="19" y2="14"></line>
+                    </svg>
+                  </button>
+                  <button (click)="openDeleteMemberDialog(committee.id); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" title="Remove Member">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"></path>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    </svg>
+                  </button>
+                }
+                @if (isCurrentUserPresident) {
+                  <button (click)="openEditDialog(committee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-blue-500 transition-colors" title="Edit Committee">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    </svg>
+                  </button>
+                  <button (click)="deleteCommittee(committee.id); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" title="Delete Committee">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18"></path>
+                    </svg>
+                  </button>
+                }
+              </div>
+            </div>
           </div>
-          <span class="text-xs text-gray-700 font-semibold leading-tight flex-1">{{ committee.head?.fullName || 'No Head Assigned' }} - Head</span>
-          
-          <!-- Action Icons -->
-          <div class="flex gap-2 ml-2">
-            <!-- Add Member Icon for Committee Head -->
-            @if (isCurrentUserCommitteeHead(committee)) {
-              <button class="bg-gradient-to-r from-emerald-500 to-emerald-600 border-none p-2 rounded-md cursor-pointer text-white transition-all duration-200 flex items-center justify-center hover:scale-105 active:scale-95" 
-                      (click)="openAddMemberDialog(committee.id)"
-                      title="Add member to committee">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <line x1="19" y1="8" x2="19" y2="14"></line>
-                  <line x1="16" y1="11" x2="22" y2="11"></line>
-                </svg>
-              </button>
-            }
-            
-            <!-- Delete Member Icon for Committee Head -->
-            @if (isCurrentUserCommitteeHead(committee)) {
-              <button class="bg-red-500 border-none p-2 rounded-md cursor-pointer text-white transition-all duration-200 flex items-center justify-center hover:scale-105 active:scale-95" 
-                      (click)="openDeleteMemberDialog(committee.id)"
-                      title="Manage committee members">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 6h18"></path>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-              </button>
-            }
-            
-            <!-- Edit Icon for Activity President -->
-            @if (isCurrentUserPresident) {
-              <button class="bg-gradient-to-r from-blue-500 to-blue-600 border-none p-2 rounded-md cursor-pointer text-white transition-all duration-200 flex items-center justify-center hover:scale-105 active:scale-95 hover:from-blue-600 hover:to-blue-700" 
-                      (click)="openEditDialog(committee)"
-                      title="Edit committee">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-              </button>
-            }
-            
-            <!-- Delete Committee Icon for Activity President -->
-            @if (isCurrentUserPresident) {
-              <button class="bg-red-500 border-none p-2 rounded-md cursor-pointer text-white transition-all duration-200 flex items-center justify-center hover:scale-105 active:scale-95 hover:bg-red-600" 
-                      (click)="deleteCommittee(committee.id)"
-                      title="Delete committee">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M3 6h18"></path>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  <line x1="10" y1="11" x2="10" y2="17"></line>
-                  <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-              </button>
-            }
-          </div>
-        </div>
-        
-        <div class="absolute top-4 right-4 bg-gradient-to-r from-blue-500 to-violet-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.15)] transition-all duration-300 backdrop-blur-[10px] border border-white/20 uppercase tracking-wider hover:scale-105" [ngStyle]="{'background': getMemberCountColor(committee.memberCount || 0)}">
-          {{ committee.memberCount || 0 }} members
-        </div>
+        }
       </div>
-    }
-  </div>
-  </div>
+    </div>
   }
 
   <!-- Empty State -->

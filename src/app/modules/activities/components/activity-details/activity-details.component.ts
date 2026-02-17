@@ -265,6 +265,13 @@ export class ActivityDetailsComponent implements OnInit {
     console.log('Edit activity:', activity);
   }
 
+  navigateToAddEvent(): void {
+    if (this.activity) {
+      // Navigating to event creation page with activity id
+      this.router.navigate(['/events/create'], { queryParams: { activityId: this.activity.id } });
+    }
+  }
+
   openAddDirectorDialog(): void {
     this.showAddDirectorDialog = true;
   }

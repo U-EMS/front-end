@@ -1,0 +1,74 @@
+
+<app-header></app-header>
+
+<div class="p-8 max-w-7xl mx-auto">
+  <!-- Title Section -->
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-2">Events</h1>
+    <p class="text-lg text-gray-600">Discover and participate in upcoming university events</p>
+  </div>
+  
+  <!-- Header with Filters and Search -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- All Events Button -->
+      <button 
+        (click)="selectFilter('all')"
+        [class]="selectedFilter === 'all' ? 'px-6 py-2 bg-violet-600 text-white rounded-xl font-medium shadow-md transition-all' : 'px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all'"
+      >
+        All Events
+      </button>
+
+      <!-- Upcoming Filter -->
+      <button 
+        (click)="selectFilter('upcoming')"
+        class="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
+        [class.bg-blue-50]="selectedFilter === 'upcoming'"
+      >
+        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+        <span>Upcoming</span>
+      </button>
+
+      <!-- Live Filter -->
+      <button 
+        (click)="selectFilter('live')"
+        class="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
+        [class.bg-green-50]="selectedFilter === 'live'"
+      >
+        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+        <span>Live</span>
+      </button>
+
+      <!-- Finished Filter -->
+      <button 
+        (click)="selectFilter('finished')"
+        class="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
+        [class.bg-gray-50]="selectedFilter === 'finished'"
+      >
+        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+        <span>Finished</span>
+      </button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="relative w-full md:w-80">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm"
+        placeholder="Search events..." 
+        class="w-full px-5 py-3 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all shadow-sm"
+      >
+      <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Events List -->
+  <div class="min-h-[400px]">
+    <app-event-list [filter]="selectedFilter" [searchTerm]="searchTerm"></app-event-list>
+  </div>
+</div>
+

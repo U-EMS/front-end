@@ -12,6 +12,9 @@ import { ActivityListComponent } from './modules/activities/components/activity-
 import { ActivityDetailsComponent } from './modules/activities/components/activity-details/activity-details.component';
 import { StudentListComponent } from './modules/students/components/student-list/student-list.component';
 import { StudentProfile } from './modules/students/components/student-profile/student-profile';
+import { Events } from './modules/events/events';
+import { EventDetail } from './modules/events/components/event-detail/event-detail';
+import { EventCreate } from './modules/events/components/event-create/event-create';
 
 export const routes: Routes = [
     {
@@ -67,6 +70,24 @@ export const routes: Routes = [
         component: ActivityDetailsComponent,
         canActivate: [AuthGuard, NavigationGuard],
         title: 'Activity Details - EMS'
+    },
+    {
+        path: 'events',
+        component: Events,
+        canActivate: [AuthGuard, NavigationGuard],
+        title: 'Events - EMS'
+    },
+    {
+        path: 'events/:id',
+        component: EventDetail,
+        canActivate: [AuthGuard, NavigationGuard],
+        title: 'Event Details - EMS'
+    },
+    {
+        path: 'events/create',
+        component: EventCreate,
+        canActivate: [AuthGuard, RoleGuard],
+        title: 'Create Event - EMS'
     },
 
     {

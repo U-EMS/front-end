@@ -55,12 +55,12 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   loadCategories(): void {
     // Static categories matching the activity create component
     this.categories = [
-      { id: 1, name: 'technology', description: 'Technology related activities', color: '#3b82f6' },
-      { id: 2, name: 'sports', description: 'Sports and fitness activities', color: '#10b981' },
-      { id: 3, name: 'arts', description: 'Arts and creative activities', color: '#f59e0b' },
-      { id: 4, name: 'Academic', description: 'Academic and educational activities', color: '#8b5cf6' },
-      { id: 5, name: 'social', description: 'Social and community activities', color: '#ef4444' },
-      { id: 6, name: 'cultural', description: 'Cultural and diversity activities', color: '#ec4899' }
+      { id: 1, name: 'technology', description: 'Technology related activities', color: '#8B5CF6' },
+      { id: 2, name: 'sports', description: 'Sports and fitness activities', color: '#10B981' },
+      { id: 3, name: 'arts', description: 'Arts and creative activities', color: '#EC4899' },
+      { id: 4, name: 'Academic', description: 'Academic and educational activities', color: '#3B82F6' },
+      { id: 5, name: 'social', description: 'Social and community activities', color: '#F43F5E' },
+      { id: 6, name: 'cultural', description: 'Cultural and diversity activities', color: '#F59E0B' }
     ];
   }
 
@@ -145,7 +145,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
     // Apply category filter
     if (this.selectedCategory !== 'all') {
       filtered = filtered.filter(activity =>
-        activity.category === this.selectedCategory
+        activity.category?.toLowerCase() === this.selectedCategory.toLowerCase()
       );
     }
 

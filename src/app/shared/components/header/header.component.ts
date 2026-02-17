@@ -9,7 +9,7 @@ import { User } from '../../../core/models/user.model';
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  imports: [CommonModule, FormsModule, RouterLink,RouterLinkActive]
+  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive]
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
@@ -74,6 +74,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onStudentsClick(): void {
     console.log('Students tab clicked');
+  }
+
+  logEventsClick(): void {
+    console.log('Events tab clicked');
   }
 
   navigateToStudents(): void {

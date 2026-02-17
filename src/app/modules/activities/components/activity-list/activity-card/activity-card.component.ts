@@ -21,7 +21,7 @@ export class ActivityCardComponent {
   @Output() toggleEnabled = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
 
   getCategoryColor(category: string): string {
-    const categoryObj = this.categories.find(cat => cat.name === category);
+    const categoryObj = this.categories.find(cat => cat.name.toLowerCase() === category?.toLowerCase());
     return categoryObj?.color || '#6366f1';
   }
 
