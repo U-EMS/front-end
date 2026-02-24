@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { Activity, ActivityCategory } from '../../../core/models/activity.model';
+import { ActivitySummaryDTO } from '../../../core/models/activity-summary.model';
 
 interface ActivityCreateRequest {
   name: string;
@@ -59,5 +60,17 @@ export class ActivityService {
 
   getActivitiesCount(): Observable<number> {
     return this.apiService.get<number>('/student-activities/count');
+  }
+
+  getMemberCount(activityId: number): Observable<{ memberCount: number }> {
+    return this.apiService.get<{ memberCount: number }>(`/student-activities/${activityId}/member-count`);
+  }
+
+  getActivitySummary(activityId: number): Observable<ActivitySummaryDTO> {
+    return this.apiService.get<ActivitySummaryDTO>(`/student-activities/${activityId}/summary`);
+  }
+
+  getAllActivitySummaries(): Observable<ActivitySummaryDTO[]> {
+    return this.apiService.get<ActivitySummaryDTO[]>(`/student-activities/summaries`);
   }
 }

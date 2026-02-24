@@ -3,8 +3,13 @@ import { Committee } from './committee.model';
 
 export enum EventVisibility {
   PUBLIC = 'PUBLIC',
-  PRIVATE = 'PRIVATE',
-  COMMITTEE_ONLY = 'COMMITTEE_ONLY'
+  PRIVATE = 'PRIVATE'
+}
+
+export enum EventStatus {
+  UPCOMING = 'UPCOMING',
+  LIVE = 'LIVE',
+  ENDED = 'ENDED'
 }
 
 export interface Event {

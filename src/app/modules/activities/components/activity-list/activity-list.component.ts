@@ -12,6 +12,7 @@ import { HeaderComponent } from '../../../../shared/components/header/header.com
 import { ActivityCreateComponent } from '../activity-create/activity-create.component';
 import { EditActivityDialogComponent } from '../edit-activity-dialog/edit-activity-dialog.component';
 import { ActivityCardComponent } from './activity-card/activity-card.component';
+import { EventService } from '../../../events/services/event.service';
 
 @Component({
   selector: 'app-activity-list',
@@ -38,7 +39,8 @@ export class ActivityListComponent implements OnInit, OnDestroy {
     private activityService: ActivityService,
     private router: Router,
     private authService: AuthService,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private eventService: EventService
   ) { }
 
   ngOnInit(): void {
@@ -58,7 +60,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
       { id: 1, name: 'technology', description: 'Technology related activities', color: '#8B5CF6' },
       { id: 2, name: 'sports', description: 'Sports and fitness activities', color: '#10B981' },
       { id: 3, name: 'arts', description: 'Arts and creative activities', color: '#EC4899' },
-      { id: 4, name: 'Academic', description: 'Academic and educational activities', color: '#3B82F6' },
+      { id: 4, name: 'academic', description: 'Academic and educational activities', color: '#3B82F6' },
       { id: 5, name: 'social', description: 'Social and community activities', color: '#F43F5E' },
       { id: 6, name: 'cultural', description: 'Cultural and diversity activities', color: '#F59E0B' }
     ];
@@ -77,6 +79,8 @@ export class ActivityListComponent implements OnInit, OnDestroy {
         this.fetchPresidentNames(activities).then(updatedActivities => {
           this.allActivities = updatedActivities;
           this.applyFilters();
+          this.loadEventCountsForActivities(updatedActivities);
+          this.loadMemberCountsForActivities(updatedActivities);
           this.loading = false;
         });
       },
@@ -87,6 +91,40 @@ export class ActivityListComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  private loadEventCountsForActivities(activities: Activity[]): void {
+    activities.forEach(activity => {
+      this.eventService.getEventsByActivity(activity.id).pipe(
+        takeUntil(this.destroy$)
+      ).subscribe({
+        next: (events) => {
+          activity.eventCount = events.length;
+        },
+        error: (err) => {
+          console.error(`Error loading events for activity ${activity.id}:`, err);
+          activity.eventCount = 0;
+        }
+      });
+    });
+  }
+
+  private loadMemberCountsForActivities(activities: Activity[]): void {
+    activities.forEach(activity => {
+      this.activityService.getMemberCount(activity.id).pipe(
+        takeUntil(this.destroy$)
+      ).subscribe({
+        next: (response) => {
+          activity.memberCount = response.memberCount;
+        },
+        error: (err) => {
+          console.error(`Error loading member count for activity ${activity.id}:`, err);
+          // Set default value of 0 when API fails
+          activity.memberCount = 0;
+        }
+      });
+    });
+  }
+
 
   private async fetchPresidentNames(activities: Activity[]): Promise<Activity[]> {
     const activitiesWithNullPresidents = activities.filter(activity =>
@@ -247,6 +285,14 @@ export class ActivityListComponent implements OnInit, OnDestroy {
 
     this.selectedActivity = activity;
     this.showEditDialog = true;
+  }
+
+  // Show tree structure for activity
+  showActivityTree(activity: Activity, event: MouseEvent): void {
+    event.stopPropagation(); // Prevent card click navigation
+
+    // Navigate to tree page with activity parameters
+    this.router.navigate(['/activities/tree', activity.id, activity.name]);
   }
 
   // Dialog methods

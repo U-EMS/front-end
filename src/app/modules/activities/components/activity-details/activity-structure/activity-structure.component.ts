@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -35,6 +35,7 @@ interface ActivityStructure {
 export class ActivityStructureComponent implements OnInit, OnDestroy {
   @Input() activityId!: number;
   @Input() isCurrentUserPresident: boolean = false;
+  @Output() addDirectorClick = new EventEmitter<void>();
 
   structure: ActivityStructure = {
     president: null,

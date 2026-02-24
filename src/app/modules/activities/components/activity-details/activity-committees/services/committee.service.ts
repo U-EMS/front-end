@@ -32,7 +32,8 @@ export class CommitteeService {
   }
 
   getCommitteesByActivity(activityId: number): Observable<CommitteeResponseDTO[]> {
-    const url = `${this.apiUrl}/committees/activity/${activityId}`;
+    const timestamp = new Date().getTime();
+    const url = `${this.apiUrl}/committees/activity/${activityId}?t=${timestamp}`;
     console.log('Making request to:', url);
 
     return this.http.get<CommitteeResponseDTO[]>(url, { headers: this.getHeaders() }).pipe(
@@ -79,5 +80,12 @@ export class CommitteeService {
 
   deleteMemberFromCommittee(committeeId: number, memberId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/committees/${committeeId}/members/${memberId}`, { headers: this.getHeaders() });
+  }
+
+  deleteCommittee(committeeId: number): Observable<void> {
+    const url = `${this.apiUrl}/committees/${committeeId}`;
+    console.log('Deleting committee at URL:', url);
+
+    return this.http.delete<void>(url, { headers: this.getHeaders() });
   }
 }

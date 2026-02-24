@@ -1,0 +1,43 @@
+<div *ngIf="isVisible" 
+     class="image-viewer-overlay" 
+     (click)="onBackdropClick($event)"
+     (keydown)="onKeyDown($event)"
+     tabindex="0"
+     aria-label="Image viewer modal">
+  
+  <div class="image-viewer-container">
+    <!-- Close Button -->
+    <button class="close-button" 
+            (click)="onClose()" 
+            title="Close image viewer"
+            aria-label="Close image viewer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Image Container -->
+    <div class="image-container">
+      <img [src]="imageUrl || ''" 
+           [alt]="title" 
+           class="viewer-image"
+           (error)="imageUrl = null">
+      
+      <!-- Error State -->
+      <div *ngIf="!imageUrl" class="error-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p>Failed to load image</p>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="image-title" *ngIf="title && imageUrl">
+      <h3>{{ title }}</h3>
+    </div>
+  </div>
+</div>

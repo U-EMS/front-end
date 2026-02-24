@@ -29,9 +29,24 @@ export class ApiService {
     return headers;
   }
 
+  private getAuthHeaders(): HttpHeaders {
+    const token = this.tokenStorage.getToken();
+    let headers = new HttpHeaders();
+
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return headers;
+  }
+
   get<T>(endpoint: string): Observable<T> {
-    return this.http.get<T>(`${this.apiUrl}${endpoint}`, {
-      headers: this.getHeaders()
+    const fullUrl = `${this.apiUrl}${endpoint}`;
+    const headers = this.getHeaders();
+    console.log('API GET Request:', fullUrl);
+    console.log('Request Headers:', headers.keys().map(key => `${key}: ${headers.get(key)}`));
+    return this.http.get<T>(fullUrl, {
+      headers
     });
   }
 
@@ -56,6 +71,29 @@ export class ApiService {
   patch<T>(endpoint: string, data: any): Observable<T> {
     return this.http.patch<T>(`${this.apiUrl}${endpoint}`, data, {
       headers: this.getHeaders()
+    });
+  }
+
+  uploadFile<T>(endpoint: string, file: File): Observable<T> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<T>(`${this.apiUrl}${endpoint}`, formData, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
+  getBlob(endpoint: string): Observable<Blob> {
+    const token = this.tokenStorage.getToken();
+    let headers = new HttpHeaders();
+
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return this.http.get(`${this.apiUrl}${endpoint}`, {
+      headers,
+      responseType: 'blob'
     });
   }
 }

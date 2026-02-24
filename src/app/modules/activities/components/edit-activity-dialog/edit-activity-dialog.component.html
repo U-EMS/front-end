@@ -56,9 +56,9 @@
             required
           >
             <option value="">Select a category</option>
-            @for (category of categories; track category) {
-              <option [value]="category">
-                {{ category }}
+            @for (category of categories; track category.value) {
+              <option [value]="category.value">
+                {{ category.name }}
               </option>
             }
           </select>

@@ -1,0 +1,137 @@
+<!-- Full Page Layout -->
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">{{ activityName }} - Organization Structure</h1>
+          <p class="text-gray-600 mt-1">Hierarchical view of activity organization</p>
+        </div>
+        <button 
+          class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-medium cursor-pointer transition-all duration-200 flex items-center gap-2 shadow-sm"
+          (click)="onClose()"
+          title="Back to Activities"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Back to Activities
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tree Content - Full Width -->
+  <main class="px-4 sm:px-6 lg:px-8 pb-12">
+    <!-- Loading State -->
+    @if (loading) {
+      <div class="flex justify-center items-center py-20">
+        <div class="text-center">
+          <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p class="mt-4 text-gray-600">Loading activity structure...</p>
+        </div>
+      </div>
+    }
+    
+    <!-- Error State -->
+    @if (error) {
+      <div class="flex justify-center items-center py-20">
+        <div class="text-center bg-red-50 border border-red-200 rounded-lg p-8 max-w-md">
+          <div class="text-red-600 text-6xl mb-4">⚠️</div>
+          <h3 class="text-lg font-semibold text-red-800 mb-2">Error Loading Data</h3>
+          <p class="text-red-600">{{ error }}</p>
+          <button 
+            class="mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
+            (click)="loadActivitySummary()"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    }
+    
+    <!-- Tree Content -->
+    @if (!loading && !error) {
+      <div class="overflow-x-auto">
+        <div class="tree-container flex justify-center min-w-max py-8">
+          <!-- Render President Level -->
+          @for (rootNode of treeData.children; track rootNode.id) {
+            <div class="org-chart">
+              <ng-container *ngTemplateOutlet="treeNodeTemplate; context: { $implicit: rootNode, level: 0, parentExpanded: true }"></ng-container>
+            </div>
+          }
+          
+          <!-- Empty State -->
+          @if (treeData.children && treeData.children.length === 0) {
+            <div class="text-center py-20">
+              <div class="text-gray-400 text-6xl mb-4">📋</div>
+              <h3 class="text-lg font-semibold text-gray-600 mb-2">No Structure Available</h3>
+              <p class="text-gray-500">This activity doesn't have any organizational structure defined yet.</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>
+
+<!-- Tree Node Template -->
+<ng-template #treeNodeTemplate let-node let-level="level" let-parentExpanded="parentExpanded">
+  <div class="tree-node-wrapper" [class.opacity-0]="!parentExpanded" class="transition-opacity duration-300">
+    <!-- Node Content -->
+    <div class="tree-node">
+      <!-- Node Card -->
+      <div class="node-card" [class.level-0]="level === 0" [class.level-1]="level === 1" [class.level-2]="level === 2" [class.level-3]="level === 3">
+        <!-- Avatar -->
+        <div 
+          class="node-avatar"
+          [style.background-color]="getAvatarColor(node?.name, node?.avatar)"
+        >
+          {{ getInitials(node?.name) }}
+        </div>
+
+        <!-- Content -->
+        <div class="node-content">
+          <div class="node-icon">
+            {{ getRoleIcon(node.role) }}
+          </div>
+          <div class="node-name">
+            {{ node.name }}
+          </div>
+          <div class="node-role" [style.color]="getRoleColor(node.role)">
+            {{ node.role }}
+          </div>
+          
+          <!-- Member Count (for committees) -->
+          @if (node.role === 'Committee' && node.children) {
+            <div class="member-count">
+              {{ node.children.length }} members
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Children Container -->
+      @if (node.children && node.children.length > 0) {
+        <div class="children-container">
+          <!-- Vertical Line -->
+          <div class="vertical-line"></div>
+          
+          <!-- Children Nodes -->
+          <div class="children-row">
+            @for (childNode of node.children; track childNode.id) {
+              <div class="child-node">
+                <!-- Connection Line -->
+                @if (node.children.length > 1) {
+                  <div class="connection-line"></div>
+                }
+                <ng-container *ngTemplateOutlet="treeNodeTemplate; context: { $implicit: childNode, level: level + 1, parentExpanded: node.expanded }"></ng-container>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>

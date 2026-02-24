@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { Activity, ActivityCategory } from '../models/activity.model';
 import { ActivityDirector } from '../models/activity-director.model';
@@ -78,5 +79,17 @@ export class ActivityService {
       // For enabling, use PUT endpoint (if available)
       return this.apiService.put<Activity>(`/student-activities/${activityId}/enabled`, { enabled });
     }
+  }
+
+  getMemberCount(activityId: number): Observable<{ memberCount: number }> {
+    const url = `/student-activities/${activityId}/member-count`;
+    console.log('Calling member count API:', url);
+    return this.apiService.get<{ memberCount: number }>(url).pipe(
+      catchError((error: any) => {
+        console.error('Member count API error:', error);
+        console.error('Full error details:', JSON.stringify(error, null, 2));
+        throw error;
+      })
+    );
   }
 }

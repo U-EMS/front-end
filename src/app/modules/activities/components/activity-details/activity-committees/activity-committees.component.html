@@ -76,9 +76,9 @@
                 </span>
               </div>
 
-              <!-- Admin Actions (Subtle) -->
+               <!-- Admin Actions (Subtle) -->
               <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                @if (isCurrentUserCommitteeHead(committee)) {
+                @if (isCurrentUserCommitteeHead(committee) || isCurrentUserPresident) {
                   <button (click)="openAddMemberDialog(committee.id); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-emerald-600 transition-colors" title="Add Member">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -102,6 +102,8 @@
                   <button (click)="deleteCommittee(committee.id); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" title="Delete Committee">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M3 6h18"></path>
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
                     </svg>
                   </button>
                 }

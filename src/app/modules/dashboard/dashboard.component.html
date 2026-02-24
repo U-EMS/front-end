@@ -35,19 +35,32 @@
           Upcoming Events
         </h3>
         <div class="flex flex-col gap-4">
-          @for (event of upcomingEventsList; track event.id) {
-            <div class="flex items-center p-5 bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-xl transition-all duration-300 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(139,92,246,0.15)] hover:border-violet-500">
-              <div class="min-w-[60px] h-[60px] bg-gradient-to-br from-violet-500 to-violet-600 rounded-xl flex flex-col items-center justify-center mr-6 text-white font-bold shadow-[0_4px_15px_rgba(139,92,246,0.3)]">
-                <span class="text-sm leading-tight">{{ event.date | date:'MMM dd' }}</span>
+          @if (upcomingEventsLoading) {
+            <div class="text-center py-8 text-gray-500">
+              <div class="w-8 h-8 border-4 border-gray-200 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
+              <p class="text-lg">Loading upcoming events...</p>
+            </div>
+          } @else if (upcomingEventsList.length > 0) {
+            @for (event of upcomingEventsList; track event.id) {
+              <div class="flex items-center p-5 bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-xl transition-all duration-300 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(139,92,246,0.15)] hover:border-violet-500"
+                   (click)="onEventClick(event)">
+                <div class="min-w-[60px] h-[60px] bg-gradient-to-br from-violet-500 to-violet-600 rounded-xl flex flex-col items-center justify-center mr-6 text-white font-bold shadow-[0_4px_15px_rgba(139,92,246,0.3)]">
+                  <span class="text-sm leading-tight">{{ event.date | date:'MMM dd' }}</span>
+                </div>
+                <div class="flex-1">
+                  <h4 class="text-lg font-semibold text-gray-800 mb-2">{{ event.name }}</h4>
+                  <p class="text-sm text-gray-600 flex items-center gap-2">
+                    <span class="text-xs">📍</span>
+                    {{ event.club }} • {{ event.time }} • {{ event.location }}
+                  </p>
+                </div>
+                <span class="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 border border-blue-300 shadow-[0_2px_8px_rgba(59,130,246,0.2)]">Upcoming</span>
               </div>
-              <div class="flex-1">
-                <h4 class="text-lg font-semibold text-gray-800 mb-2">{{ event.name }}</h4>
-                <p class="text-sm text-gray-600 flex items-center gap-2">
-                  <span class="text-xs">📍</span>
-                  {{ event.club }} • {{ event.time }} • {{ event.location }}
-                </p>
-              </div>
-              <span class="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 border border-blue-300 shadow-[0_2px_8px_rgba(59,130,246,0.2)]">Upcoming</span>
+            }
+          } @else {
+            <div class="text-center py-8 text-gray-500">
+              <p class="text-lg">No upcoming events to display</p>
+              <p class="text-sm mt-2">Check back later for new events</p>
             </div>
           }
         </div>

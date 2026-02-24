@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environments } from '../../../environments/environment';
+import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,10 +10,13 @@ import { environments } from '../../../environments/environment';
 export class CvService {
   private apiUrl = environments.apiUrl;
 
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private tokenStorage: TokenStorageService
+  ) { }
 
   private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
+    const token = this.tokenStorage.getToken();
     let headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
@@ -25,7 +29,7 @@ export class CvService {
   }
 
   private getFormDataHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
+    const token = this.tokenStorage.getToken();
     let headers = new HttpHeaders();
 
     if (token) {
@@ -34,7 +38,7 @@ export class CvService {
 
     return headers;
   }
-  
+
   uploadCv(userId: number, file: File): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);
@@ -45,7 +49,7 @@ export class CvService {
   }
 
   getCv(userId: number): Observable<Blob> {
-    const token = localStorage.getItem('token');
+    const token = this.tokenStorage.getToken();
     let headers = new HttpHeaders();
 
     if (token) {

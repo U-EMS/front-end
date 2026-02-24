@@ -24,15 +24,12 @@ export class EditActivityDialogComponent {
   };
 
   categories = [
-    'Academic',
-    'Sports',
-    'Cultural',
-    'Technical',
-    'Social',
-    'Community Service',
-    'Arts',
-    'Music',
-    'Other'
+    { name: 'Technology', value: 'technology' },
+    { name: 'Sports', value: 'sports' },
+    { name: 'Arts', value: 'arts' },
+    { name: 'Academic', value: 'academic' },
+    { name: 'Social', value: 'social' },
+    { name: 'Cultural', value: 'cultural' }
   ];
 
   ngOnChanges(): void {

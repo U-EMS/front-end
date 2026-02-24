@@ -23,6 +23,7 @@ export interface Activity {
   };
   vision?: string;
   mission?: string;
+  eventCount?: number;
 }
 
 export interface ActivityCategory {

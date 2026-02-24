@@ -1,0 +1,158 @@
+.profile-image-upload-container {
+  display: inline-block;
+  position: relative;
+}
+
+.profile-image-wrapper {
+  position: relative;
+  display: inline-block;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-image-wrapper:hover {
+  transform: scale(1.05);
+}
+
+.profile-image-small {
+  width: 60px;
+  height: 60px;
+}
+
+.profile-image-medium {
+  width: 120px;
+  height: 120px;
+}
+
+.profile-image-large {
+  width: 200px;
+  height: 200px;
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #e5e7eb;
+}
+
+.upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 50%;
+}
+
+.profile-image-wrapper:hover .upload-overlay {
+  opacity: 1;
+}
+
+.upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.upload-label svg {
+  width: 24px;
+  height: 24px;
+}
+
+.file-input {
+  display: none;
+}
+
+.upload-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  border-radius: 50%;
+  gap: 10px;
+}
+
+.progress-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffffff40;
+  border-top: 2px solid #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.upload-status {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.success-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #10b981;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.success-message svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .profile-image-small {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .profile-image-medium {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .profile-image-large {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .upload-label {
+    font-size: 10px;
+  }
+  
+  .upload-label svg {
+    width: 20px;
+    height: 20px;
+  }
+}

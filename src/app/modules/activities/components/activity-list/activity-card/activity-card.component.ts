@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Activity, ActivityCategory } from '../../../../../core/models/activity.model';
+import { ActivityService } from '../../../../../core/services/activity.service';
 
 @Component({
   selector: 'app-activity-card',
@@ -15,10 +16,14 @@ export class ActivityCardComponent {
   @Input() isCurrentUserPresident: boolean = false;
   @Input() isSuperAdmin: boolean = false;
   @Input() headerMode: boolean = false; // New input for header style
+  @Input() memberCount: number = 0; // New input for member count
 
   @Output() cardClick = new EventEmitter<number>();
   @Output() editClick = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
   @Output() toggleEnabled = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
+  @Output() treeClick = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
+
+  constructor(private activityService: ActivityService) { }
 
   getCategoryColor(category: string): string {
     const categoryObj = this.categories.find(cat => cat.name.toLowerCase() === category?.toLowerCase());
@@ -59,6 +64,12 @@ export class ActivityCardComponent {
   onToggleEnabled(event: MouseEvent): void {
     if (this.activity) {
       this.toggleEnabled.emit({ activity: this.activity, event });
+    }
+  }
+
+  onTreeClick(event: MouseEvent): void {
+    if (this.activity) {
+      this.treeClick.emit({ activity: this.activity, event });
     }
   }
 }

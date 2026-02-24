@@ -4,6 +4,10 @@ import { map } from 'rxjs/operators';
 import { ApiService } from '../../../core/services/api.service';
 import { User } from '../../../core/models/user.model';
 
+export interface MessageResponse {
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -30,5 +34,25 @@ export class UserService {
 
   updateUserProfile(id: number, updateData: any): Observable<User> {
     return this.apiService.put<User>(`/users/profile/${id}`, updateData);
+  }
+
+  uploadProfileImage(userId: number, file: File): Observable<MessageResponse> {
+    return this.apiService.uploadFile<MessageResponse>(`/users/${userId}/profile-image`, file);
+  }
+
+  getProfileImage(userId: number): Observable<Blob> {
+    return this.apiService.get<Blob>(`/users/${userId}/profile-image`);
+  }
+
+  getProfileImageUrl(userId: number): string {
+    return `${this.apiService['apiUrl']}/users/${userId}/profile-image`;
+  }
+
+  getProfileImageBlobUrl(userId: number): Observable<string> {
+    return this.apiService.getBlob(`/users/${userId}/profile-image`).pipe(
+      map(blob => {
+        return URL.createObjectURL(blob);
+      })
+    );
   }
 }

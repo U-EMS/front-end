@@ -7,6 +7,7 @@
       [activity]="activity"
       [categories]="categories"
       [activitiesCount]="activitiesCount"
+      [memberCount]="memberCount"
       [isCurrentUserPresident]="isCurrentUserPresident"
       [headerMode]="true"
       (cardClick)="viewActivityDetails(activity.id)"
@@ -45,17 +46,6 @@
         <div class="bg-white rounded-2xl p-12 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100">
           <div class="flex justify-between items-center mb-6">
             <h2 class="text-3xl font-semibold text-gray-900">About this Activity</h2>
-            @if (isCurrentUserPresident) {
-              <button 
-                (click)="navigateToAddEvent()" 
-                class="flex items-center gap-2 px-6 py-2.5 bg-violet-600 text-white text-sm font-bold rounded-xl hover:bg-violet-700 transition-all shadow-md"
-              >
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Add Event
-              </button>
-            }
           </div>
           
           <!-- Vision Section -->
@@ -76,22 +66,32 @@
             <p class="text-gray-600 leading-relaxed text-lg">{{ activity.description || 'No objectives available.' }}</p>
           </div>
         </div>
+
+        <!-- Activity Events Section -->
+        <app-activity-events 
+          #activityEvents
+          [activityId]="activity.id" 
+          [isCurrentUserPresident]="isCurrentUserPresident"
+          (openAddEvent)="navigateToAddEvent()"
+          (openEditEvent)="onEditEvent($event)"
+          (deleteEvent)="onDeleteEvent($event)">
+        </app-activity-events>
+
+        <!-- Activity Committees Section -->
         <app-activity-committees 
-    [activityId]="activity.id" 
-    (openAddDirector)="openAddDirectorDialog()">
-  </app-activity-committees>
+          [activityId]="activity.id" 
+          (openAddDirector)="openAddDirectorDialog()">
+        </app-activity-committees>
       </div>
 
       <!-- Right Sidebar -->
       <div class="flex flex-col gap-10">
         <!-- Activity Structure -->
-        <app-activity-structure [activityId]="activity.id" [isCurrentUserPresident]="isCurrentUserPresident"></app-activity-structure>
-
-        <!-- Actions Card -->
-        <app-activity-actions
+        <app-activity-structure 
+          [activityId]="activity.id" 
           [isCurrentUserPresident]="isCurrentUserPresident"
           (addDirectorClick)="openAddDirectorDialog()">
-        </app-activity-actions>
+        </app-activity-structure>
       </div>
     </div>
   </div>
@@ -100,10 +100,20 @@
 <!-- Add Director Dialog -->
 <app-add-director-dialog
   [isVisible]="showAddDirectorDialog"
-  [activityId]="activity!.id"
+  [activityId]="activity?.id ?? null"
   (close)="closeAddDirectorDialog()"
   (save)="addDirector($event)">
 </app-add-director-dialog>
+
+<!-- Add Event Dialog -->
+<app-add-event-dialog
+  [isVisible]="showAddEventDialog"
+  [activityId]="activity?.id ?? null"
+  [editMode]="editMode"
+  [eventData]="selectedEventForEdit"
+  (close)="closeAddEventDialog()"
+  (save)="onEventSaved($event)">
+</app-add-event-dialog>
 
 <!-- Template references -->
 <ng-template #loadingOrError>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, switchMap, of } from 'rxjs';
@@ -8,17 +8,18 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { RoleService, CurrentUserRolesResponse } from '../../../../core/services/role.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { EditProfileDialogComponent } from './edit-profile-dialog/edit-profile-dialog.component';
+import { ImageViewerComponent } from '../../../../shared/components/image-viewer/image-viewer.component';
 import { environments } from '../../../../../environments/environment';
 import { CvService } from '../../../../core/services/cv.service';
 
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, EditProfileDialogComponent],
+  imports: [CommonModule, HeaderComponent, EditProfileDialogComponent, ImageViewerComponent],
   templateUrl: './student-profile.html',
   providers: [UserService]
 })
-export class StudentProfile implements OnInit {
+export class StudentProfile implements OnInit, OnDestroy {
   student$!: Observable<User | null>;
   loading = true;
   error: string | null = null;
@@ -27,6 +28,11 @@ export class StudentProfile implements OnInit {
   currentUserData: any = null;
   roleData$!: Observable<CurrentUserRolesResponse>;
   loadingRoles = false;
+  showImageViewer = false;
+  selectedImageUrl: string | null = null;
+  profileImageBlobUrls: { [key: number]: string } = {};
+  cvDownloading = false;
+  cvViewing = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -67,6 +73,8 @@ export class StudentProfile implements OnInit {
         next: (student) => {
           if (student) {
             console.log('Received student data:', student);
+            // Load profile image with authentication
+            this.loadProfileImageWithAuth(student.id);
           } else {
             this.error = 'Student not found';
           }
@@ -90,6 +98,9 @@ export class StudentProfile implements OnInit {
       next: (user: User | null) => {
         console.log('Fresh user data loaded:', user);
         if (user) {
+          // Load profile image with authentication
+          this.loadProfileImageWithAuth(user.id);
+
           // Ensure CV attachment URL is properly set
           if (!user.cvAttachment && user.id) {
             // If CV exists but not in response, construct the URL
@@ -188,9 +199,11 @@ export class StudentProfile implements OnInit {
   }
 
   downloadCv(student: User): void {
-    if (!student?.id) {
+    if (!student?.id || this.cvDownloading) {
       return;
     }
+
+    this.cvDownloading = true;
 
     this.cvService.getCv(student.id).subscribe({
       next: (blob: Blob) => {
@@ -202,11 +215,95 @@ export class StudentProfile implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        this.cvDownloading = false;
       },
       error: (err: any) => {
         console.error('Error downloading CV:', err);
-        alert('Failed to download CV. Please try again.');
+        this.cvDownloading = false;
+
+        // Provide more specific error messages
+        let errorMessage = 'Failed to download CV. Please try again.';
+        if (err.status === 403) {
+          errorMessage = 'You do not have permission to download this CV.';
+        } else if (err.status === 404) {
+          errorMessage = 'CV not found. The user may not have uploaded a CV yet.';
+        } else if (err.status === 401) {
+          errorMessage = 'Your session has expired. Please log in again.';
+        }
+
+        alert(errorMessage);
       }
+    });
+  }
+
+  viewCvInNewTab(student: User): void {
+    if (!student?.id || this.cvViewing) {
+      return;
+    }
+
+    this.cvViewing = true;
+
+    this.cvService.getCv(student.id).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        // Clean up the blob URL after a delay to allow the PDF to load
+        setTimeout(() => {
+          window.URL.revokeObjectURL(url);
+        }, 1000);
+        this.cvViewing = false;
+      },
+      error: (err: any) => {
+        console.error('Error viewing CV:', err);
+        this.cvViewing = false;
+
+        // Provide more specific error messages
+        let errorMessage = 'Failed to view CV. Please try again.';
+        if (err.status === 403) {
+          errorMessage = 'You do not have permission to view this CV.';
+        } else if (err.status === 404) {
+          errorMessage = 'CV not found. The user may not have uploaded a CV yet.';
+        } else if (err.status === 401) {
+          errorMessage = 'Your session has expired. Please log in again.';
+        }
+
+        alert(errorMessage);
+      }
+    });
+  }
+
+  openImageViewer(imageUrl: string): void {
+    this.selectedImageUrl = imageUrl;
+    this.showImageViewer = true;
+  }
+
+  closeImageViewer(): void {
+    this.showImageViewer = false;
+    this.selectedImageUrl = null;
+  }
+
+  loadProfileImageWithAuth(userId: number): void {
+    if (!this.profileImageBlobUrls[userId]) {
+      this.userService.getProfileImageBlobUrl(userId).subscribe({
+        next: (blobUrl) => {
+          this.profileImageBlobUrls[userId] = blobUrl;
+        },
+        error: (error) => {
+          console.error('Error loading profile image:', error);
+          // Keep using default avatar on error
+        }
+      });
+    }
+  }
+
+  getProfileImageUrl(userId: number, fallbackUrl?: string): string {
+    return this.profileImageBlobUrls[userId] || fallbackUrl || '/images/default-avatar.svg';
+  }
+
+  ngOnDestroy(): void {
+    // Cleanup blob URLs to prevent memory leaks
+    Object.values(this.profileImageBlobUrls).forEach(url => {
+      URL.revokeObjectURL(url);
     });
   }
 }

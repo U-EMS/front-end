@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../../services/user.service';
 import { CvService } from '../../../../../core/services/cv.service';
+import { ProfileImageUploadComponent } from '../../../../../shared/components/profile-image-upload/profile-image-upload.component';
 
 @Component({
   selector: 'app-edit-profile-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ProfileImageUploadComponent],
   templateUrl: './edit-profile-dialog.component.html',
   styleUrls: ['./edit-profile-dialog.component.scss']
 })
@@ -32,6 +33,8 @@ export class EditProfileDialogComponent {
   isFormValid = false;
   selectedCvFile: File | null = null;
   cvUploadProgress = 0;
+  profileImageUploadSuccess = false;
+  profileImageUploadError: string | null = null;
 
   constructor(
     private userService: UserService,
@@ -215,10 +218,37 @@ export class EditProfileDialogComponent {
     });
   }
 
+  onProfileImageUploadSuccess(imageUrl: string): void {
+    this.profileImageUploadSuccess = true;
+    this.profileImageUploadError = null;
+
+    // Update the user data with new profile image URL
+    if (this.userData) {
+      this.userData.profileImage = imageUrl;
+    }
+
+    // Clear success message after 3 seconds
+    setTimeout(() => {
+      this.profileImageUploadSuccess = false;
+    }, 3000);
+  }
+
+  onProfileImageUploadError(error: string): void {
+    this.profileImageUploadError = error;
+    this.profileImageUploadSuccess = false;
+
+    // Clear error message after 5 seconds
+    setTimeout(() => {
+      this.profileImageUploadError = null;
+    }, 5000);
+  }
+
   closeDialog(): void {
     this.isVisible = false;
     this.error = null;
     this.selectedCvFile = null;
+    this.profileImageUploadSuccess = false;
+    this.profileImageUploadError = null;
     this.close.emit();
   }
 

@@ -1,0 +1,41 @@
+<div class="profile-image-upload-container">
+  <div class="profile-image-wrapper" [ngClass]="getSizeClass()">
+    <img 
+      [src]="getProfileImageUrl()" 
+      alt="Profile Image"
+      class="profile-image"
+      (error)="currentImageUrl = '/assets/images/default-avatar.svg'"
+    />
+    
+    <div class="upload-overlay" *ngIf="!isUploading">
+      <label for="profile-image-input" class="upload-label">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Change Photo</span>
+      </label>
+      <input 
+        id="profile-image-input"
+        type="file" 
+        accept="image/*" 
+        (change)="onFileSelected($event)"
+        class="file-input"
+      />
+    </div>
+
+    <div class="upload-progress" *ngIf="isUploading">
+      <div class="progress-spinner"></div>
+      <span>Uploading...</span>
+    </div>
+  </div>
+
+  <div class="upload-status" *ngIf="uploadProgress > 0 && !isUploading">
+    <div class="success-message">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>Photo updated successfully!</span>
+    </div>
+  </div>
+</div>

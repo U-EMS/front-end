@@ -17,6 +17,7 @@ export class EventList implements OnInit {
 
   events: Event[] = [];
   filteredEvents: Event[] = [];
+  loading = false;
 
   constructor(
     private eventService: EventService,
@@ -28,13 +29,16 @@ export class EventList implements OnInit {
   }
 
   loadEvents() {
-    this.eventService.getAllEvents().subscribe({
+    this.loading = true;
+    this.eventService.getPublicEvents().subscribe({
       next: (data) => {
         this.events = data;
         this.filterEvents();
+        this.loading = false;
       },
       error: (err) => {
         console.error('Error fetching events:', err);
+        this.loading = false;
       }
     });
   }

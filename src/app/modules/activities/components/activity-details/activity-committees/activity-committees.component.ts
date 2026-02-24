@@ -79,6 +79,8 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
   }
 
   loadCommittees(): void {
+    console.log('=== LOAD COMMITTEES START ===');
+    console.log('Activity ID:', this.activityId);
     this.loading = true;
     this.error = null;
 
@@ -86,32 +88,16 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe({
       next: (committees) => {
-        console.log('=== COMPONENT DEBUGGING ===');
-        console.log('Committees received in component:', committees);
-        console.log('Type:', typeof committees);
-        console.log('Is array?', Array.isArray(committees));
-        console.log('Length:', committees?.length);
+        console.log('=== COMMITTEES RECEIVED ===');
+        console.log('Raw committees data:', committees);
+        console.log('Committees length:', committees?.length);
+        console.log('Committees array:', committees);
 
-        if (committees && committees.length > 0) {
-          console.log('First committee raw:', committees[0]);
-          console.log('First committee keys:', Object.keys(committees[0]));
-          console.log('First committee name value:', committees[0].name);
-          console.log('First committee name type:', typeof committees[0].name);
-          console.log('First committee head value:', committees[0].head);
-          console.log('First committee head type:', typeof committees[0].head);
+        this.committees = committees || [];
+        console.log('Set this.committees to:', this.committees);
 
-          // Try to access nested properties
-          if (committees[0].head) {
-            console.log('Head fullName:', committees[0].head.fullName);
-          } else {
-            console.log('Head is null/undefined');
-          }
-        }
-
-        console.log('=== END COMPONENT DEBUGGING ===');
-
-        this.committees = committees;
         this.loadMemberCounts();
+        console.log('=== LOAD COMMITTEES END ===');
       },
       error: (err) => {
         console.error('Error loading committees:', err);
@@ -122,20 +108,37 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
   }
 
   private loadMemberCounts(): void {
+    console.log('=== LOAD MEMBER COUNTS START ===');
+    console.log('Current committees:', this.committees);
+    console.log('Committees length:', this.committees.length);
+
+    if (this.committees.length === 0) {
+      console.log('No committees, setting committeesWithMemberCount to empty array');
+      this.committeesWithMemberCount = [];
+      this.loading = false;
+      return;
+    }
+
     const memberCountRequests = this.committees.map(committee =>
       this.committeeService.countCommitteeMembers(committee.id).pipe(
         takeUntil(this.destroy$)
       )
     );
 
+    console.log('Member count requests created:', memberCountRequests.length);
+
     // Load all member counts
     Promise.all(memberCountRequests.map(req => req.toPromise())).then(
       memberCounts => {
+        console.log('Member counts received:', memberCounts);
         this.committeesWithMemberCount = this.committees.map((committee, index) => ({
           ...committee,
           memberCount: memberCounts[index] || 0
         }));
+        console.log('Final committeesWithMemberCount:', this.committeesWithMemberCount);
+        console.log('Final committeesWithMemberCount length:', this.committeesWithMemberCount.length);
         this.loading = false;
+        console.log('=== LOAD MEMBER COUNTS END ===');
       },
       error => {
         console.error('Error loading member counts:', error);
@@ -144,6 +147,7 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
           ...committee,
           memberCount: 0
         }));
+        console.log('Error fallback committeesWithMemberCount:', this.committeesWithMemberCount);
         this.loading = false;
       }
     );
@@ -314,23 +318,34 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
     }
   }
 
-  deleteCommittee(committeeId: number): void {
-    if (confirm('Are you sure you want to delete this committee? This action can be undone.')) {
-      // Remove committee from frontend only (no backend call)
-      this.committeesWithMemberCount = this.committeesWithMemberCount.filter(
-        committee => committee.id !== committeeId
-      );
-
-      // Also update original committees array
-      this.committees = this.committees.filter(
-        committee => committee.id !== committeeId
-      );
-
-      console.log('Committee removed from frontend:', committeeId);
-    }
-  }
-
   handleOpenAddDirector(): void {
     this.openAddDirector.emit();
+  }
+
+  debugDeleteClick(committeeId: number): void {
+    this.openAddDirector.emit();
+  }
+
+  deleteCommittee(committeeId: number): void {
+    console.log('Attempting to delete committee:', committeeId);
+    console.log('Current committees before deletion:', this.committees.length);
+    console.log('Current committeesWithMemberCount before deletion:', this.committeesWithMemberCount.length);
+
+    if (!confirm('Are you sure you want to delete this committee? This action can be undone.')) {
+      console.log('Delete cancelled by user');
+      return;
+    }
+
+    console.log('Delete confirmed, removing from frontend only...');
+
+    // Remove from UI only (frontend-only delete)
+    this.committees = this.committees.filter(c => c.id !== committeeId);
+    this.committeesWithMemberCount = this.committeesWithMemberCount.filter(c => c.id !== committeeId);
+
+    console.log('Frontend delete completed');
+    console.log('- Committees before:', this.committees.length + 1, 'after:', this.committees.length);
+    console.log('- WithMemberCount before:', this.committeesWithMemberCount.length + 1, 'after:', this.committeesWithMemberCount.length);
+    console.log('Committee ID removed:', committeeId);
+    console.log('Remaining committee IDs:', this.committees.map(c => c.id));
   }
 }

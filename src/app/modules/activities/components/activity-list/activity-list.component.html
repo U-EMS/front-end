@@ -48,11 +48,29 @@
 
       <!-- Academic Filter -->
       <button 
-        (click)="onCategoryChange('Academic')"
+        (click)="onCategoryChange('academic')"
         class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'Academic'"
+        [class.bg-violet-50]="selectedCategory === 'academic'"
       >
         Academic
+      </button>
+
+      <!-- Social Filter -->
+      <button 
+        (click)="onCategoryChange('social')"
+        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
+        [class.bg-violet-50]="selectedCategory === 'social'"
+      >
+        Social
+      </button>
+
+      <!-- Cultural Filter -->
+      <button 
+        (click)="onCategoryChange('cultural')"
+        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
+        [class.bg-violet-50]="selectedCategory === 'cultural'"
+      >
+        Cultural
       </button>
       
       <!-- Admin Controls -->
@@ -116,12 +134,14 @@
         <app-activity-card
           [activity]="activity"
           [categories]="categories"
-          [activitiesCount]="activitiesCount"
+          [activitiesCount]="activity.eventCount || 0"
+          [memberCount]="activity.memberCount || 0"
           [isCurrentUserPresident]="isCurrentUserPresident(activity)"
           [isSuperAdmin]="isSuperAdmin()"
-          (cardClick)="viewActivityDetails($event)"
+          (cardClick)="viewActivityDetails(activity.id)"
           (editClick)="editActivity($event.activity, $event.event)"
-          (toggleEnabled)="toggleActivityStatus($event.activity, $event.event)">
+          (toggleEnabled)="toggleActivityStatus($event.activity, $event.event)"
+          (treeClick)="showActivityTree($event.activity, $event.event)">
         </app-activity-card>
       }
     </div>

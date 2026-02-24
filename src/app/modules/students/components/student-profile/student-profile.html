@@ -23,9 +23,11 @@
       <!-- Profile Image and Basic Info -->
       <div class="flex items-center gap-6 p-6 bg-gradient-to-br from-purple-50 to-purple-100 border-b border-purple-200 md:flex-col md:text-center md:gap-4 md:p-4 md:px-4">
         <div class="relative flex-shrink-0">
-          <img [src]="student.profileImage || '/images/default-avatar.svg'" [alt]="student.fullName" 
-               class="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-[0_8px_24px_rgba(139,92,246,0.15)] transition-transform duration-300 hover:scale-105 md:w-[70px] md:h-[70px]"
-               [class]="student.profileImage ? '' : 'w-16 h-16 opacity-80 bg-purple-100 p-4 rounded-full'">
+          <img [src]="getProfileImageUrl(student?.id!, student?.profileImage)" [alt]="student.fullName" 
+               class="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-[0_8px_24px_rgba(139,92,246,0.15)] transition-transform duration-300 hover:scale-105 cursor-pointer md:w-[70px] md:h-[70px]"
+               [class]="student.profileImage ? '' : 'w-16 h-16 opacity-80 bg-purple-100 p-4 rounded-full'"
+               (click)="openImageViewer(getProfileImageUrl(student?.id!, student?.profileImage))"
+               title="Click to view full image">
         </div>
         
         <div class="flex-1">
@@ -212,7 +214,16 @@
               <line x1="16" y1="17" x2="8" y2="17"/>
               <polyline points="10,9 9,9 8,9"/>
             </svg>
-            <button (click)="downloadCv(student)" class="text-violet-600 no-underline font-medium text-sm hover:text-violet-700 hover:underline bg-transparent border-none cursor-pointer">View CV</button>
+            <button (click)="viewCvInNewTab(student)" 
+              class="text-violet-600 no-underline font-medium text-sm hover:text-violet-700 hover:underline bg-transparent border-none cursor-pointer flex items-center gap-2"
+              [disabled]="cvViewing">
+              <svg *ngIf="!cvViewing" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <div *ngIf="cvViewing" class="w-4 h-4 border-2 border-violet-200 border-t-violet-600 rounded-full animate-spin"></div>
+              <span>{{ cvViewing ? 'Opening...' : 'View CV' }}</span>
+            </button>
           </div>
         </div>
 
@@ -251,13 +262,16 @@
                       <span class="text-green-700 font-semibold text-sm">CV Uploaded</span>
                     </div>
                     <div class="flex items-center gap-3">
-                      <button (click)="downloadCv(student)" class="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-green-700 transition-colors duration-200">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <button (click)="downloadCv(student)" 
+                        class="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        [disabled]="cvDownloading">
+                        <svg *ngIf="!cvDownloading" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M21 15v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4"/>
                           <polyline points="7,10 9,15 12,15"/>
                           <path d="M15 3l-3 3h-6l-3-3"/>
                         </svg>
-                        View Current CV
+                        <div *ngIf="cvDownloading" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {{ cvDownloading ? 'Downloading...' : 'Download CV' }}
                       </button>
                       <button (click)="openEditDialog(student)" class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-blue-700 transition-colors duration-200">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -306,3 +320,11 @@
     (close)="closeEditDialog()"
     (profileUpdated)="onProfileUpdated()"
   ></app-edit-profile-dialog>
+
+  <!-- Image Viewer -->
+  <app-image-viewer
+    [isVisible]="showImageViewer"
+    [imageUrl]="selectedImageUrl"
+    [title]="'Profile Image'"
+    (close)="closeImageViewer()">
+  </app-image-viewer>

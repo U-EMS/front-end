@@ -22,62 +22,85 @@
       <!-- Student Selection -->
       <div class="mb-4">
         <label for="student-select" class="block mb-2 font-medium text-gray-700 text-sm">Select Student *</label>
-        <input
-          type="text"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400 mb-3"
-          [(ngModel)]="studentSearchTerm"
-          (input)="filterStudents()"
-          placeholder="Search by name or email..."
-        />
-        <select
-          id="student-select"
-          name="directorId"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
-          [(ngModel)]="formData.directorId"
-          required
-        >
-          <option value="">Select a student</option>
-          @if (loadingStudents) {
-            <option value="" disabled>Loading students...</option>
+        <div class="relative">
+          <div class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] cursor-pointer bg-white"
+               (click)="toggleStudentDropdown()" 
+               [class.border-blue-500]="studentDropdownOpen">
+            <span class="text-gray-700" *ngIf="!selectedStudent">Select a student</span>
+            <span class="text-gray-700" *ngIf="selectedStudent">{{ selectedStudent.fullName }} ({{ selectedStudent.email }})</span>
+            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+          
+          @if (studentDropdownOpen) {
+          <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+            <div class="p-2 border-b border-gray-200">
+              <input type="text" 
+                     class="w-full p-2 px-3 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500"
+                     [(ngModel)]="studentSearchTerm"
+                     (input)="filterStudents()"
+                     (click)="$event.stopPropagation()"
+                     placeholder="Search by name or email..."
+                     #studentSearchInput>
+            </div>
+            @if (loadingStudents) {
+              <div class="p-3 text-center text-gray-500">Loading students...</div>
+            }
+            @for (student of filteredStudents; track student.id) {
+              <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                   (click)="selectStudent(student)">
+                {{ student.fullName }} ({{ student.email }})
+              </div>
+            }
+            @if (filteredStudents.length === 0 && !loadingStudents) {
+              <div class="p-3 text-center text-gray-500">No students found</div>
+            }
+          </div>
           }
-          @for (student of filteredStudents; track student.id) {
-            <option 
-              [value]="student.id"
-            >
-              {{ student.fullName }} ({{ student.email }})
-            </option>
-          }
-        </select>
+        </div>
       </div>
 
       <!-- Committee Selection -->
       <div class="mb-4">
         <label for="committee-select" class="block mb-2 font-medium text-gray-700 text-sm">Assign to Committee (Optional)</label>
-        <input
-          type="text"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400 mb-3"
-          [(ngModel)]="committeeSearchTerm"
-          (input)="filterCommittees()"
-          placeholder="Search by committee name..."
-        />
-        <select
-          id="committee-select"
-          name="committeeId"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
-          [(ngModel)]="formData.committeeId"
-        >
-          <option value="">No committee assigned</option>
-          @if (loadingCommittees) {
-            <option value="" disabled>Loading committees...</option>
+        <div class="relative">
+          <div class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] cursor-pointer bg-white"
+               (click)="toggleCommitteeDropdown()" 
+               [class.border-blue-500]="committeeDropdownOpen">
+            <span class="text-gray-700" *ngIf="!selectedCommittee">No committee assigned</span>
+            <span class="text-gray-700" *ngIf="selectedCommittee">{{ selectedCommittee.name }}</span>
+            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+          
+          @if (committeeDropdownOpen) {
+          <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+            <div class="p-2 border-b border-gray-200">
+              <input type="text" 
+                     class="w-full p-2 px-3 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500"
+                     [(ngModel)]="committeeSearchTerm"
+                     (input)="filterCommittees()"
+                     (click)="$event.stopPropagation()"
+                     placeholder="Search by committee name..."
+                     #committeeSearchInput>
+            </div>
+            @if (loadingCommittees) {
+              <div class="p-3 text-center text-gray-500">Loading committees...</div>
+            }
+            @for (committee of filteredActivityCommittees; track committee.id) {
+              <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                   (click)="selectCommittee(committee)">
+                {{ committee.name }}
+              </div>
+            }
+            @if (filteredActivityCommittees.length === 0 && !loadingCommittees) {
+              <div class="p-3 text-center text-gray-500">No committees found</div>
+            }
+          </div>
           }
-          @for (committee of filteredActivityCommittees; track committee.id) {
-            <option 
-              [value]="committee.id"
-            >
-              {{ committee.name }}
-            </option>
-          }
-        </select>
+        </div>
       </div>
 
       <!-- Position Name -->

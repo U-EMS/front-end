@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, switchMap, of } from 'rxjs';
@@ -11,12 +11,14 @@ import { ActivityCommitteesComponent } from "./activity-committees/activity-comm
 import { ActivityStructureComponent } from "./activity-structure/activity-structure.component";
 import { AddDirectorDialogComponent } from "./add-director-dialog/add-director-dialog.component";
 import { ActivityCardComponent } from '../activity-list/activity-card/activity-card.component';
-import { ActivityActionsComponent } from './activity-actions/activity-actions.component';
+import { AddEventDialog } from '../../../events/components/add-event-dialog/add-event-dialog';
+import { EventService } from '../../../events/services/event.service';
+import { ActivityEventsComponent } from './activity-events/activity-events.component';
 
 @Component({
   selector: 'app-activity-details',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent, AddDirectorDialogComponent, ActivityCardComponent, ActivityActionsComponent],
+  imports: [CommonModule, HeaderComponent, ActivityCommitteesComponent, ActivityStructureComponent, AddDirectorDialogComponent, ActivityCardComponent, AddEventDialog, ActivityEventsComponent],
   templateUrl: './activity-details.component.html'
 })
 export class ActivityDetailsComponent implements OnInit {
@@ -25,15 +27,22 @@ export class ActivityDetailsComponent implements OnInit {
   loading = true;
   error: string | null = null;
   showAddDirectorDialog = false;
+  showAddEventDialog = false;
   isCurrentUserPresident = false;
+  editMode = false;
+  selectedEventForEdit: any | null = null;
   categories: ActivityCategory[] = [];
   activitiesCount: number = 18; // Using the same value as in the original header
+  memberCount: number = 0; // New property for member count
+
+  @ViewChild('activityEvents') activityEvents!: ActivityEventsComponent;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private activityService: ActivityService,
-    private authService: AuthService
+    private authService: AuthService,
+    private eventService: EventService
   ) { }
 
   ngOnInit(): void {
@@ -85,6 +94,33 @@ export class ActivityDetailsComponent implements OnInit {
       if (activity) {
         this.loading = false;
         this.checkIfCurrentUserIsPresident(activity);
+        this.loadActivityEventCount(activity.id);
+        this.loadMemberCount(activity.id);
+      }
+    });
+  }
+
+  private loadActivityEventCount(activityId: number): void {
+    this.eventService.getEventsByActivity(activityId).subscribe({
+      next: (events: any[]) => {
+        this.activitiesCount = events.length;
+      },
+      error: (err: any) => {
+        console.error('Error loading activity events:', err);
+        this.activitiesCount = 0;
+      }
+    });
+  }
+
+  private loadMemberCount(activityId: number): void {
+    this.activityService.getMemberCount(activityId).subscribe({
+      next: (response: { memberCount: number }) => {
+        this.memberCount = response.memberCount;
+      },
+      error: (err: any) => {
+        console.error('Error loading member count:', err);
+        // Set default value of 0 when API fails
+        this.memberCount = 0;
       }
     });
   }
@@ -266,9 +302,44 @@ export class ActivityDetailsComponent implements OnInit {
   }
 
   navigateToAddEvent(): void {
-    if (this.activity) {
-      // Navigating to event creation page with activity id
-      this.router.navigate(['/events/create'], { queryParams: { activityId: this.activity.id } });
+    this.editMode = false;
+    this.selectedEventForEdit = null;
+    this.showAddEventDialog = true;
+  }
+
+  onEditEvent(event: any): void {
+    this.editMode = true;
+    this.selectedEventForEdit = event;
+    this.showAddEventDialog = true;
+  }
+
+  onDeleteEvent(event: any): void {
+    if (confirm(`Are you sure you want to delete the event "${event.title}"?`)) {
+      this.eventService.deleteEvent(event.id).subscribe({
+        next: () => {
+          // Refresh the events list
+          if (this.activityEvents) {
+            this.activityEvents.loadEvents();
+          }
+        },
+        error: (err) => {
+          console.error('Error deleting event:', err);
+          // Handle error - could show toast message
+        }
+      });
+    }
+  }
+
+  closeAddEventDialog(): void {
+    this.showAddEventDialog = false;
+  }
+
+  onEventSaved(event: any): void {
+    console.log('Event created:', event);
+    this.closeAddEventDialog();
+    // Refresh the events list
+    if (this.activityEvents) {
+      this.activityEvents.loadEvents();
     }
   }
 

@@ -26,8 +26,32 @@ export interface Committee {
   templateUrl: './add-director-dialog.component.html'
 })
 export class AddDirectorDialogComponent implements OnInit {
-  @Input() isVisible: boolean = false;
-  @Input() activityId: number | null = null;
+  @Input()
+  set isVisible(value: boolean) {
+    console.log('IsVisible setter called with:', value);
+    this._isVisible = value;
+    if (value && this.activityId) {
+      console.log('Dialog opened with activityId, reloading committees:', this.activityId);
+      this.loadActivityCommittees();
+    }
+  }
+  get isVisible(): boolean {
+    return this._isVisible;
+  }
+  private _isVisible: boolean = false;
+  @Input()
+  set activityId(value: number | null) {
+    console.log('ActivityId setter called with:', value);
+    this._activityId = value;
+    if (value && this.isVisible) {
+      console.log('Reloading committees with new activityId:', value);
+      this.loadActivityCommittees();
+    }
+  }
+  get activityId(): number | null {
+    return this._activityId;
+  }
+  private _activityId: number | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<DirectorRequest>();
 
@@ -41,6 +65,10 @@ export class AddDirectorDialogComponent implements OnInit {
   error: string | null = null;
   studentSearchTerm: string = '';
   committeeSearchTerm: string = '';
+  studentDropdownOpen: boolean = false;
+  committeeDropdownOpen: boolean = false;
+  selectedStudent: any = null;
+  selectedCommittee: Committee | null = null;
 
   formData = {
     directorId: null as number | null,
@@ -52,8 +80,14 @@ export class AddDirectorDialogComponent implements OnInit {
   constructor(private committeeService: CommitteeService, private apiService: ApiService) { }
 
   ngOnInit(): void {
+    console.log('AddDirectorDialogComponent initialized');
+    console.log('ActivityId received:', this._activityId);
+    console.log('IsVisible:', this._isVisible);
+
     this.loadStudents();
-    this.loadActivityCommittees();
+    if (this._activityId) {
+      this.loadActivityCommittees();
+    }
   }
 
   loadStudents(): void {
@@ -104,14 +138,23 @@ export class AddDirectorDialogComponent implements OnInit {
   }
 
   loadActivityCommittees(): void {
-    if (!this.activityId) return;
+    console.log('loadActivityCommittees called with activityId:', this._activityId);
+    if (!this._activityId) {
+      console.log('No activityId provided, skipping committee load');
+      return;
+    }
 
     this.loadingCommittees = true;
-    this.committeeService.getCommitteesByActivity(this.activityId).subscribe({
+    console.log('Loading committees for activity:', this._activityId);
+
+    this.committeeService.getCommitteesByActivity(this._activityId).subscribe({
       next: (committees: Committee[]) => {
+        console.log('Committees received:', committees);
         this.activityCommittees = committees || [];
         this.filteredActivityCommittees = committees || [];
         this.loadingCommittees = false;
+        console.log('Final committees array:', this.activityCommittees);
+        console.log('Final filtered committees array:', this.filteredActivityCommittees);
       },
       error: (err: any) => {
         console.error('Error loading activity committees:', err);
@@ -180,6 +223,38 @@ export class AddDirectorDialogComponent implements OnInit {
     }
   }
 
+  toggleStudentDropdown(): void {
+    this.studentDropdownOpen = !this.studentDropdownOpen;
+    this.committeeDropdownOpen = false; // Close committee dropdown when opening student dropdown
+  }
+
+  toggleCommitteeDropdown(): void {
+    this.committeeDropdownOpen = !this.committeeDropdownOpen;
+    this.studentDropdownOpen = false; // Close student dropdown when opening committee dropdown
+  }
+
+  selectStudent(student: any): void {
+    this.selectedStudent = student;
+    this.formData.directorId = student.id;
+    this.studentDropdownOpen = false;
+    this.studentSearchTerm = '';
+    this.filterStudents(); // Reset filter
+  }
+
+  selectCommittee(committee: Committee): void {
+    this.selectedCommittee = committee;
+    this.formData.committeeId = committee.id;
+    this.committeeDropdownOpen = false;
+    this.committeeSearchTerm = '';
+    this.filterCommittees(); // Reset filter
+  }
+
+  // Close dropdowns when clicking outside
+  closeDropdowns(): void {
+    this.studentDropdownOpen = false;
+    this.committeeDropdownOpen = false;
+  }
+
   onClose(): void {
     this.close.emit();
     this.resetForm();
@@ -192,6 +267,14 @@ export class AddDirectorDialogComponent implements OnInit {
       jobDescription: '',
       committeeId: null
     };
+    this.selectedStudent = null;
+    this.selectedCommittee = null;
+    this.studentDropdownOpen = false;
+    this.committeeDropdownOpen = false;
+    this.studentSearchTerm = '';
+    this.committeeSearchTerm = '';
+    this.filterStudents();
+    this.filterCommittees();
     this.error = null;
     this.loading = false;
   }

@@ -15,6 +15,7 @@ import { StudentProfile } from './modules/students/components/student-profile/st
 import { Events } from './modules/events/events';
 import { EventDetail } from './modules/events/components/event-detail/event-detail';
 import { EventCreate } from './modules/events/components/event-create/event-create';
+import { ActivityTreeComponent } from './modules/activities/components/activity-tree/activity-tree.component';
 
 export const routes: Routes = [
     {
@@ -70,6 +71,12 @@ export const routes: Routes = [
         component: ActivityDetailsComponent,
         canActivate: [AuthGuard, NavigationGuard],
         title: 'Activity Details - EMS'
+    },
+    {
+        path: 'activities/tree/:activityId/:activityName',
+        component: ActivityTreeComponent,
+        canActivate: [AuthGuard, NavigationGuard],
+        title: 'Activity Organization Tree - EMS'
     },
     {
         path: 'events',
