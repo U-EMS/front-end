@@ -189,8 +189,18 @@ export class AddDirectorDialogComponent implements OnInit {
         },
         error: (err: any) => {
           console.error('Error assigning director to committee:', err);
-          this.error = 'Failed to assign director to committee. Please try again.';
           this.loading = false;
+
+          // Handle specific conflict error
+          if (err.status === 409) {
+            this.error = 'This director is already assigned to this committee or position. Please select a different director or committee.';
+          } else if (err.status === 404) {
+            this.error = 'Committee or director not found. Please refresh and try again.';
+          } else if (err.status === 403) {
+            this.error = 'You do not have permission to assign directors to this committee.';
+          } else {
+            this.error = 'Failed to assign director to committee. Please try again.';
+          }
         }
       });
     } else {

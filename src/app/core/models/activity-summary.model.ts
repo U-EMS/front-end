@@ -10,6 +10,8 @@ export interface ActivitySummaryDTO {
 export interface PersonSummary {
   id: number;
   fullName: string;
+  name?: string;
+  committees?: CommitteeSummary[];
 }
 
 export interface CommitteeSummary {

@@ -11,11 +11,11 @@ import { DashboardComponent } from './modules/dashboard/dashboard.component';
 import { ActivityListComponent } from './modules/activities/components/activity-list/activity-list.component';
 import { ActivityDetailsComponent } from './modules/activities/components/activity-details/activity-details.component';
 import { StudentListComponent } from './modules/students/components/student-list/student-list.component';
-import { StudentProfile } from './modules/students/components/student-profile/student-profile';
 import { Events } from './modules/events/events';
 import { EventDetail } from './modules/events/components/event-detail/event-detail';
 import { EventCreate } from './modules/events/components/event-create/event-create';
 import { ActivityTreeComponent } from './modules/activities/components/activity-tree/activity-tree.component';
+import { StudentProfile } from './modules/students/components/student-profile/student-profile';
 
 export const routes: Routes = [
     {

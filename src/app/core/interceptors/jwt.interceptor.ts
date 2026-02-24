@@ -17,7 +17,8 @@ export const jwtInterceptor: HttpInterceptorFn = (
   const apiService = inject(ApiService);
   const router = inject(Router);
 
-  // Don't attach token to auth requests (login, register, refresh, etc.)
+  // Don't attach token to auth requests that don't need it (login, register, refresh)
+  // But allow token refresh for /auth/me endpoint
   if (req.url.includes('/auth/signin') || req.url.includes('/auth/signup') || req.url.includes('/auth/refreshtoken')) {
     return next(req);
   }
@@ -30,7 +31,8 @@ export const jwtInterceptor: HttpInterceptorFn = (
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.includes('/auth/')) {
+      // Handle 401 errors for all endpoints except auth endpoints that shouldn't refresh
+      if (error.status === 401 && !req.url.includes('/auth/signin') && !req.url.includes('/auth/signup') && !req.url.includes('/auth/refreshtoken')) {
         return handleTokenRefresh(authReq, next, tokenStorageService, apiService, router);
       }
       return throwError(() => error);

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { UserService } from '../../../modules/students/services/user.service';
 import { User } from '../../../core/models/user.model';
 
 @Component({
@@ -15,21 +16,31 @@ export class HeaderComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
   isDropdownOpen = false;
   private userSubscription: Subscription | null = null;
+  profileImageBlobUrls: { [key: number]: string } = {};
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private userService: UserService
   ) { }
 
   ngOnInit(): void {
     // Subscribe to user changes so the header updates when /auth/me completes
     this.userSubscription = this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
+      // Load profile image when user changes
+      if (user && user.id) {
+        this.loadProfileImage(user.id);
+      }
     });
   }
 
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
+    // Cleanup blob URLs
+    Object.values(this.profileImageBlobUrls).forEach(url => {
+      URL.revokeObjectURL(url);
+    });
   }
 
   toggleDropdown(): void {
@@ -146,6 +157,43 @@ export class HeaderComponent implements OnInit, OnDestroy {
         return 'Student';
       default:
         return 'User';
+    }
+  }
+
+  loadProfileImage(userId: number): void {
+    if (!this.profileImageBlobUrls[userId]) {
+      this.userService.getProfileImageBlobUrl(userId).subscribe({
+        next: (blobUrl) => {
+          this.profileImageBlobUrls[userId] = blobUrl;
+        },
+        error: (error) => {
+          console.error('Error loading profile image:', error);
+          // Keep using default avatar on error
+        }
+      });
+    }
+  }
+
+  getProfileImageUrl(userId: number): string {
+    // First try loaded blob URL
+    if (this.profileImageBlobUrls[userId]) {
+      return this.profileImageBlobUrls[userId];
+    }
+
+    // Then try user's profile image URL
+    if (this.currentUser?.profileImage) {
+      return this.currentUser.profileImage;
+    }
+
+    // Finally, use the default avatar
+    return '/images/default-avatar.svg';
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    // If image fails to load, set it to default avatar
+    if (img.src !== '/images/default-avatar.svg') {
+      img.src = '/images/default-avatar.svg';
     }
   }
 }

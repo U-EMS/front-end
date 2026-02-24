@@ -88,7 +88,14 @@
           class="node-avatar"
           [style.background-color]="getAvatarColor(node?.name, node?.avatar)"
         >
-          {{ getInitials(node?.name) }}
+          @if (node.userId) {
+            <img [src]="getProfileImageUrl(node.userId, node?.avatar)" 
+                 [alt]="node?.name" 
+                 class="w-full h-full object-cover rounded-full border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
+                 (error)="onImageError($event)">
+          } @else {
+            {{ getInitials(node?.name) }}
+          }
         </div>
 
         <!-- Content -->

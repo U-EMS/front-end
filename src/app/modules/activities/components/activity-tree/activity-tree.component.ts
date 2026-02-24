@@ -1,15 +1,17 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { ActivityService } from '../../services/activity.service';
 import { ActivitySummaryDTO, PersonSummary, CommitteeSummary } from '../../../../core/models/activity-summary.model';
+import { UserService } from '../../../students/services/user.service';
 
 export interface TreeNode {
   id: string;
   name: string;
   role: string;
   avatar?: string;
+  userId?: number;
   children?: TreeNode[];
   expanded?: boolean;
 }
@@ -21,7 +23,7 @@ export interface TreeNode {
   templateUrl: './activity-tree.component.html',
   styleUrls: ['./activity-tree.component.css']
 })
-export class ActivityTreeComponent implements OnInit {
+export class ActivityTreeComponent implements OnInit, OnDestroy {
   @Input() activityId!: number;
   @Input() activityName: string = '';
   @Output() close = new EventEmitter<void>();
@@ -35,11 +37,13 @@ export class ActivityTreeComponent implements OnInit {
 
   loading: boolean = false;
   error: string | null = null;
+  profileImageBlobUrls: { [key: number]: string } = {};
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private activityService: ActivityService
+    private activityService: ActivityService,
+    private userService: UserService
   ) { }
 
   ngOnInit(): void {
@@ -153,9 +157,13 @@ export class ActivityTreeComponent implements OnInit {
         id: `president-${summary.president.id}`,
         name: summary.president.fullName,
         role: 'President',
+        userId: summary.president.id,
         expanded: true,
         children: []
       };
+
+      // Load president's profile image
+      this.loadProfileImage(summary.president.id);
 
       // Add Web Manager as child of President
       if (summary.webManager) {
@@ -163,9 +171,13 @@ export class ActivityTreeComponent implements OnInit {
           id: `webmanager-${summary.webManager.id}`,
           name: summary.webManager.fullName,
           role: 'Web Manager',
+          userId: summary.webManager.id,
           expanded: true,
           children: []
         });
+
+        // Load web manager's profile image
+        this.loadProfileImage(summary.webManager.id);
       }
 
       // Add Directors as children of President with their committees
@@ -174,44 +186,77 @@ export class ActivityTreeComponent implements OnInit {
           id: `director-${director.id}`,
           name: director.fullName || director.name,
           role: 'Director',
+          userId: director.id,
           expanded: true,
           children: []
         };
 
+        // Load director's profile image
+        this.loadProfileImage(director.id);
+
         // Add Committees as children of each Director
-        summary.committees.forEach((committee: CommitteeSummary) => {
-          const committeeNode: TreeNode = {
-            id: `committee-${committee.committeeId}`,
-            name: committee.committeeName,
-            role: 'Committee',
-            expanded: true,
-            children: []
-          };
-
-          // Add Committee Head if exists
-          if (committee.head) {
-            committeeNode.children!.push({
-              id: `committee-head-${committee.committeeId}-${committee.head.id}`,
-              name: committee.head.fullName,
-              role: 'Committee Head',
+        if (director.committees && director.committees.length > 0) {
+          director.committees.forEach((committee: CommitteeSummary) => {
+            const committeeNode: TreeNode = {
+              id: `committee-${committee.committeeId}`,
+              name: committee.committeeName,
+              role: 'Committee',
+              expanded: true,
               children: []
-            });
-          }
+            };
 
-          // Add Committee Members if they exist
-          if (committee.members && committee.members.length > 0) {
-            committee.members.forEach((member: PersonSummary) => {
-              committeeNode.children!.push({
-                id: `committee-member-${committee.committeeId}-${member.id}`,
-                name: member.fullName,
-                role: 'Committee Member',
+            // Add Committee Head if exists
+            if (committee.head) {
+              const headNode: TreeNode = {
+                id: `committee-head-${committee.committeeId}-${committee.head.id}`,
+                name: committee.head.fullName,
+                role: 'Committee Head',
+                userId: committee.head.id,
+                expanded: true,
                 children: []
-              });
-            });
-          }
+              };
 
-          directorNode.children!.push(committeeNode);
-        });
+              // Load committee head's profile image
+              this.loadProfileImage(committee.head.id);
+
+              // Add Committee Members as children of the Committee Head
+              if (committee.members && committee.members.length > 0) {
+                committee.members.forEach((member: PersonSummary) => {
+                  headNode.children!.push({
+                    id: `committee-member-${committee.committeeId}-${member.id}`,
+                    name: member.fullName,
+                    role: 'Committee Member',
+                    userId: member.id,
+                    children: []
+                  });
+
+                  // Load committee member's profile image
+                  this.loadProfileImage(member.id);
+                });
+              }
+
+              committeeNode.children!.push(headNode);
+            } else {
+              // If no committee head, add members directly to committee
+              if (committee.members && committee.members.length > 0) {
+                committee.members.forEach((member: PersonSummary) => {
+                  committeeNode.children!.push({
+                    id: `committee-member-${committee.committeeId}-${member.id}`,
+                    name: member.fullName,
+                    role: 'Committee Member',
+                    userId: member.id,
+                    children: []
+                  });
+
+                  // Load committee member's profile image
+                  this.loadProfileImage(member.id);
+                });
+              }
+            }
+
+            directorNode.children!.push(committeeNode);
+          });
+        }
 
         presidentNode.children!.push(directorNode);
       });
@@ -310,5 +355,55 @@ export class ActivityTreeComponent implements OnInit {
     if (event.target === event.currentTarget) {
       this.onClose();
     }
+  }
+
+  loadProfileImage(userId: number): void {
+    if (!this.profileImageBlobUrls[userId]) {
+      this.userService.getProfileImageBlobUrl(userId).subscribe({
+        next: (blobUrl) => {
+          this.profileImageBlobUrls[userId] = blobUrl;
+        },
+        error: (error) => {
+          console.error('Error loading profile image:', error);
+          // Keep using default avatar on error
+        }
+      });
+    }
+  }
+
+  getProfileImageUrl(userId: number, fallbackUrl?: string): string {
+    // First try loaded blob URL
+    if (this.profileImageBlobUrls[userId]) {
+      return this.profileImageBlobUrls[userId];
+    }
+
+    // Then try provided fallback URL from user data
+    if (fallbackUrl) {
+      return fallbackUrl;
+    }
+
+    // Finally, use the default avatar
+    return '/images/default-avatar.svg';
+  }
+
+  extractUserId(nodeId: string): number | null {
+    // Extract user ID from node ID format like "president-123" or "committee-member-456-789"
+    const match = nodeId.match(/(\d+)/);
+    return match ? parseInt(match[0], 10) : null;
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    // If image fails to load, set it to default avatar
+    if (img.src !== '/images/default-avatar.svg') {
+      img.src = '/images/default-avatar.svg';
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Cleanup blob URLs to prevent memory leaks
+    Object.values(this.profileImageBlobUrls).forEach(url => {
+      URL.revokeObjectURL(url);
+    });
   }
 }

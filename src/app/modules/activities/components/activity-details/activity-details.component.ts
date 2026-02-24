@@ -370,7 +370,17 @@ export class ActivityDetailsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error adding director:', err);
-        // Handle error - could show toast message
+
+        // Handle specific conflict error
+        if (err.status === 409) {
+          alert('This director is already assigned to this activity. Please select a different director.');
+        } else if (err.status === 404) {
+          alert('Activity or director not found. Please refresh and try again.');
+        } else if (err.status === 403) {
+          alert('You do not have permission to add directors to this activity.');
+        } else {
+          alert('Failed to add director. Please try again later.');
+        }
       }
     });
   }

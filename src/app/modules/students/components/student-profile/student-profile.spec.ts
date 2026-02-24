@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { StudentProfile } from './student-profile';
+
 
 describe('StudentProfile', () => {
   let component: StudentProfile;

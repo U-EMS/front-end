@@ -201,4 +201,11 @@ export class EventDetail implements OnInit {
   goBack(): void {
     this.router.navigate(['/events']);
   }
+
+  onBannerImageError(errorEvent: any): void {
+    console.log('Banner image failed to load');
+    // Hide the broken image by removing the src
+    const img = errorEvent.target as HTMLImageElement;
+    img.style.display = 'none';
+  }
 }

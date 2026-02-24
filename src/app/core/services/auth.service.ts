@@ -192,7 +192,11 @@ export class AuthService {
     this.apiService.get<User>('/auth/me').pipe(
       catchError((error: any) => {
         console.error('Error loading current user:', error);
-        // Keep cached user if API fails (don't clear it)
+        // If 401, token might be expired - interceptor will handle refresh
+        // For other errors, keep cached user if available
+        if (error.status !== 401 && !cachedUser) {
+          this.currentUserSubject.next(null);
+        }
         return of(null);
       })
     ).subscribe((user: User | null) => {
@@ -220,7 +224,10 @@ export class AuthService {
     return this.apiService.get<User>('/auth/me').pipe(
       catchError((error: any) => {
         console.error('Error refreshing current user:', error);
-        this.currentUserSubject.next(null);
+        // If 401, interceptor will handle refresh, otherwise clear user
+        if (error.status !== 401) {
+          this.currentUserSubject.next(null);
+        }
         return of(null);
       })
     );

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { Event, EventStatus } from '../../../core/models/event.model';
+import { environments } from '../../../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
@@ -67,5 +68,22 @@ export class EventService {
         console.log('EventService: Getting joined count for event ID:', eventId);
         console.log('EventService: Making GET request to:', `${this.endpoint}/${eventId}/joined-count`);
         return this.apiService.get<{ joinedCount: number }>(`${this.endpoint}/${eventId}/joined-count`);
+    }
+
+    uploadBannerImage(eventId: number, file: File): Observable<{ message: string }> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        console.log('EventService: Uploading banner image for event ID:', eventId);
+        return this.apiService.post<{ message: string }>(`${this.endpoint}/${eventId}/banner-image`, formData);
+    }
+
+    getBannerImage(eventId: number): Observable<Blob> {
+        console.log('EventService: Getting banner image for event ID:', eventId);
+        return this.apiService.getBlob(`${this.endpoint}/${eventId}/banner-image`);
+    }
+
+    getBannerImageUrl(eventId: number): string {
+        return `${environments.apiUrl}${this.endpoint}/${eventId}/banner-image`;
     }
 }

@@ -48,7 +48,7 @@ export class StudentProfile implements OnInit, OnDestroy {
     console.log('Profile component initialized, route:', routeUrl);
 
     if (routeUrl.includes('/profile')) {
-      // This is the current user's profile - use auth service data
+      // This is current user's profile - use auth service data
       this.isCurrentUserProfile = true;
       console.log('Loading current user profile...');
 
@@ -297,7 +297,18 @@ export class StudentProfile implements OnInit, OnDestroy {
   }
 
   getProfileImageUrl(userId: number, fallbackUrl?: string): string {
-    return this.profileImageBlobUrls[userId] || fallbackUrl || '/images/default-avatar.svg';
+    // First try the loaded blob URL
+    if (this.profileImageBlobUrls[userId]) {
+      return this.profileImageBlobUrls[userId];
+    }
+
+    // Then try the provided fallback URL from user data
+    if (fallbackUrl) {
+      return fallbackUrl;
+    }
+
+    // Finally, use the default avatar
+    return '/images/default-avatar.svg';
   }
 
   ngOnDestroy(): void {

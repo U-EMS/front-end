@@ -25,6 +25,12 @@ export class AddEventDialog implements OnInit {
   error: string | null = null;
   visibilities = Object.values(EventVisibility);
 
+  // Banner image properties
+  bannerImagePreview: string | null = null;
+  bannerUploading = false;
+  selectedBannerFile: File | null = null;
+  bannerImageRemoved = false;
+
   constructor(
     private fb: FormBuilder,
     private eventService: EventService
@@ -85,6 +91,11 @@ export class AddEventDialog implements OnInit {
       activityId: this.eventData.activity?.id || this.activityId,
       committeeId: this.eventData.committee?.id || this.committeeId
     });
+
+    // Set banner image preview if exists
+    if (this.eventData.bannerImage) {
+      this.bannerImagePreview = this.eventData.bannerImage;
+    }
   }
 
   private formatDateString(dateString: string): string {
@@ -117,10 +128,22 @@ export class AddEventDialog implements OnInit {
       eventColor: '#8B5CF6'
     });
     this.error = null;
+
+    // Reset banner image properties
+    this.bannerImagePreview = null;
+    this.selectedBannerFile = null;
+    this.bannerImageRemoved = false;
+    this.bannerUploading = false;
   }
 
   onSubmit(): void {
+    console.log('onSubmit called');
+    console.log('Form valid:', this.eventForm.valid);
+    console.log('Form value:', this.eventForm.value);
+    console.log('Form errors:', this.eventForm.errors);
+
     if (this.eventForm.invalid) {
+      console.log('Form is invalid, marking as touched');
       this.markFormGroupTouched(this.eventForm);
       return;
     }
@@ -137,8 +160,19 @@ export class AddEventDialog implements OnInit {
     };
 
     if (this.editMode && this.eventData?.id) {
+      // Update existing event
       this.eventService.updateEvent(this.eventData.id, eventData).subscribe({
-        next: (updatedEvent) => {
+        next: async (updatedEvent) => {
+          // Upload banner image if selected
+          if (this.selectedBannerFile && !this.bannerImageRemoved) {
+            const bannerUrl = await this.uploadBannerImage(this.eventData.id!);
+            if (bannerUrl) {
+              updatedEvent.bannerImage = bannerUrl;
+            }
+          } else if (this.bannerImageRemoved) {
+            updatedEvent.bannerImage = null;
+          }
+
           this.loading = false;
           this.save.emit(updatedEvent);
           this.onClose();
@@ -153,8 +187,17 @@ export class AddEventDialog implements OnInit {
         }
       });
     } else {
+      // Create new event
       this.eventService.createEvent(eventData).subscribe({
-        next: (createdEvent) => {
+        next: async (createdEvent) => {
+          // Upload banner image if selected
+          if (this.selectedBannerFile && !this.bannerImageRemoved && createdEvent.id) {
+            const bannerUrl = await this.uploadBannerImage(createdEvent.id);
+            if (bannerUrl) {
+              createdEvent.bannerImage = bannerUrl;
+            }
+          }
+
           this.loading = false;
           this.save.emit(createdEvent);
           this.onClose();
@@ -175,5 +218,59 @@ export class AddEventDialog implements OnInit {
         this.markFormGroupTouched(control as FormGroup);
       }
     });
+  }
+
+  onBannerImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        this.error = 'Please select an image file';
+        return;
+      }
+
+      // Validate file size (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.error = 'Image size must be less than 5MB';
+        return;
+      }
+
+      this.selectedBannerFile = file;
+      this.bannerImageRemoved = false;
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.bannerImagePreview = e.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeBannerImage(): void {
+    this.bannerImagePreview = null;
+    this.selectedBannerFile = null;
+    this.bannerImageRemoved = true;
+  }
+
+  private async uploadBannerImage(eventId: number): Promise<string | null> {
+    if (!this.selectedBannerFile || this.bannerImageRemoved) {
+      return null;
+    }
+
+    try {
+      this.bannerUploading = true;
+      const response = await this.eventService.uploadBannerImage(eventId, this.selectedBannerFile).toPromise();
+      console.log('Banner image uploaded successfully:', response);
+      return this.eventService.getBannerImageUrl(eventId);
+    } catch (error) {
+      console.error('Error uploading banner image:', error);
+      this.error = 'Failed to upload banner image';
+      return null;
+    } finally {
+      this.bannerUploading = false;
+    }
   }
 }

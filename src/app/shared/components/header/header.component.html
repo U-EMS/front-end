@@ -23,8 +23,11 @@
       <span class="w-2 h-2 bg-red-500 rounded-full"></span>
       
       <!-- Avatar -->
-      <div class="w-10 h-10 bg-violet-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-        {{ getInitials() }}
+      <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
+        <img [src]="getProfileImageUrl(currentUser?.id!)" 
+             [alt]="getFullName()" 
+             class="w-full h-full object-cover"
+             (error)="onImageError($event)">
       </div>
       
       <!-- User Info -->
@@ -53,8 +56,11 @@
       
       <!-- Dropdown Header -->
       <div class="flex items-center gap-4 p-4 border-b border-gray-100">
-        <div class="w-12 h-12 bg-violet-500 rounded-full flex items-center justify-center text-white font-semibold text-base">
-          {{ getInitials() }}
+        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
+          <img [src]="getProfileImageUrl(currentUser?.id!)" 
+               [alt]="getFullName()" 
+               class="w-full h-full object-cover"
+               (error)="onImageError($event)">
         </div>
         <div class="flex flex-col gap-1">
           <span class="font-semibold text-gray-800 text-[0.95rem]">{{ getFullName() }}</span>
