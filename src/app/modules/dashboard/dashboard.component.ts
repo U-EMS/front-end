@@ -10,6 +10,7 @@ import { User } from '../../core/models';
 import { DashboardStats, Event } from '../../core/models/dashboard.model';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardService } from './services/dashboard.service';
+import { environments } from '../../../environments/environment';
 
 
 @Component({
@@ -123,7 +124,45 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     onEventClick(event: Event): void {
-        console.log('Navigating to event details for event:', event.name, 'ID:', event.id);
+        console.log('Navigating to event details for event:', this.getEventDisplayName(event), 'ID:', event.id);
         this.router.navigate(['/events', event.id]);
+    }
+
+    getEventDisplayName(event: Event): string {
+        return event.title || event.name || 'Untitled Event';
+    }
+
+    getEventTime(event: Event): string {
+        if (event.time) return event.time;
+        if (event.startAt) {
+            return new Date(event.startAt).toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        return '';
+    }
+
+    getEventDate(event: Event): Date | null {
+        if (event.startAt) return new Date(event.startAt);
+        if (event.date) return new Date(event.date);
+        return null;
+    }
+
+    getEventColor(event: Event): string {
+        return event.eventColor || '#8B5CF6';
+    }
+
+    getEventBannerSrc(event: Event): string | null {
+        if (!event.id) return null;
+        const banner = event.bannerImage?.trim();
+        if (!banner) return null;
+
+        if (/^https?:\/\//i.test(banner)) {
+            return banner;
+        }
+
+        // Use controller endpoint instead of direct /uploads path.
+        return `${environments.apiUrl}/events/${event.id}/banner-image`;
     }
 }

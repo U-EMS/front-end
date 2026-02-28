@@ -4,13 +4,19 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { EventService } from '../../services/event.service';
 import { Event } from '../../../../core/models/event.model';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
+import { EventHeaderComponent } from './event-header/event-header.component';
+import { EventMetadataComponent } from './event-metadata/event-metadata.component';
+import { EventActionsComponent } from './event-actions/event-actions.component';
+import { EventBannerViewerComponent } from './event-banner-viewer/event-banner-viewer.component';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TokenStorageService } from '../../../../core/services/token-storage.service';
+import { EventPollsComponent } from './event-polls/event-polls.component';
 
 @Component({
   selector: 'app-event-detail',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterModule, HeaderComponent],
+  imports: [CommonModule, DatePipe, RouterModule, HeaderComponent, EventPollsComponent, EventHeaderComponent, EventMetadataComponent, EventActionsComponent, EventBannerViewerComponent],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.css',
 })
@@ -22,6 +28,9 @@ export class EventDetail implements OnInit {
   isJoined: boolean = false;
   joinLoading: boolean = false;
   leaveError: string | null = null;
+  bannerViewerOpen = false;
+  showCreatePollDialog: boolean = false;
+  canCreatePoll: boolean = false;
 
   // Mock data for registration as it's not in the core model yet
   maxSpots = 200;
@@ -30,10 +39,13 @@ export class EventDetail implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private eventService: EventService
+    private eventService: EventService,
+    private tokenStorage: TokenStorageService
   ) { }
 
   ngOnInit(): void {
+    this.updateCreatePollPermission();
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadEventDetails(+id);
@@ -48,6 +60,7 @@ export class EventDetail implements OnInit {
     this.eventService.getEventById(id).subscribe({
       next: (data) => {
         this.event = data;
+        this.updateCreatePollPermission();
         this.loading = false;
         // If the backend doesn't provide registered count, we use the mock
         if (data.registeredCount) {
@@ -182,6 +195,7 @@ export class EventDetail implements OnInit {
     switch (s) {
       case 'upcoming': return '#8B5CF6';
       case 'live': return '#10B981';
+      case 'ended': return '#6B7280';
       case 'finished': return '#6B7280';
       default: return '#8B5CF6';
     }
@@ -193,7 +207,8 @@ export class EventDetail implements OnInit {
     switch (s) {
       case 'upcoming': return 'Upcoming';
       case 'live': return 'Live';
-      case 'finished': return 'Finished';
+      case 'ended': return 'Ended';
+      case 'finished': return 'Ended';
       default: return status.charAt(0).toUpperCase() + status.slice(1);
     }
   }
@@ -204,8 +219,148 @@ export class EventDetail implements OnInit {
 
   onBannerImageError(errorEvent: any): void {
     console.log('Banner image failed to load');
-    // Hide the broken image by removing the src
+    // Hide broken image by removing the src
     const img = errorEvent.target as HTMLImageElement;
     img.style.display = 'none';
+  }
+
+  openBannerViewer(): void {
+    this.bannerViewerOpen = true;
+  }
+
+  closeBannerViewer(): void {
+    this.bannerViewerOpen = false;
+  }
+
+  isRegistrationDeadlinePassed(): boolean {
+    if (!this.event?.deadline) return false;
+    const deadline = new Date(this.event.deadline);
+    const now = new Date();
+    return deadline < now;
+  }
+
+  getBannerImageSrc(): string | null {
+    if (!this.event?.id) {
+      return null;
+    }
+
+    const bannerImage = this.event.bannerImage?.trim();
+    if (bannerImage) {
+      // Absolute URL can be used as-is.
+      if (/^https?:\/\//i.test(bannerImage)) {
+        return bannerImage;
+      }
+
+      // Avoid direct /uploads/* path (can be blocked by security); use controller endpoint.
+      return this.eventService.getBannerImageUrl(this.event.id);
+    }
+
+    return this.eventService.getBannerImageUrl(this.event.id);
+  }
+
+  // Poll-related methods
+  openCreatePollDialog(): void {
+    this.showCreatePollDialog = true;
+  }
+
+  closeCreatePollDialog(): void {
+    this.showCreatePollDialog = false;
+  }
+
+  onPollCreated(): void {
+    this.closeCreatePollDialog();
+    // The polls component will automatically refresh
+  }
+
+  viewPollResults(): void {
+    if (this.event?.id) {
+      this.router.navigate(['/events', this.event.id, 'poll-results']);
+    }
+  }
+
+  private updateCreatePollPermission(): void {
+    const user = this.tokenStorage.getUser();
+    const roleCandidates: string[] = [
+      ...(Array.isArray(user?.roles) ? user.roles : []),
+      ...(user?.role ? [user.role] : []),
+      ...this.extractRolesFromToken()
+    ];
+
+    const normalizedRoles = roleCandidates
+      .filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
+      .map(r => r.trim().toUpperCase());
+
+    const allowedRoles = new Set([
+      'WEB_MANAGER',
+      'WEBMANAGER',
+      'ROLE_WEB_MANAGER',
+      'ROLE_WEBMANAGER',
+      'WEB MANAGER'
+    ]);
+
+    const isWebManager = normalizedRoles.some(role => allowedRoles.has(role));
+    const isActivityPresident = this.isCurrentUserPresidentOfEventActivity(user);
+
+    this.canCreatePoll = isWebManager || isActivityPresident;
+  }
+
+  private isCurrentUserPresidentOfEventActivity(user: any): boolean {
+    if (!user || !this.event?.activity) {
+      return false;
+    }
+
+    const activity: any = this.event.activity;
+    const userId = Number(user.id);
+    const userName = String(user.fullName || '').trim().toLowerCase();
+
+    const presidentIdCandidates = [
+      Number(activity?.presidentId),
+      Number(activity?.president?.id)
+    ].filter(id => Number.isFinite(id) && id > 0);
+
+    if (Number.isFinite(userId) && userId > 0 && presidentIdCandidates.includes(userId)) {
+      return true;
+    }
+
+    const presidentNameCandidates = [
+      String(activity?.presidentName || '').trim().toLowerCase(),
+      String(activity?.president?.fullName || '').trim().toLowerCase()
+    ].filter(name => name.length > 0);
+
+    return userName.length > 0 && presidentNameCandidates.includes(userName);
+  }
+
+  private extractRolesFromToken(): string[] {
+    const token = this.tokenStorage.getToken();
+    if (!token) {
+      return [];
+    }
+
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        return [];
+      }
+
+      const payload = JSON.parse(atob(parts[1]));
+      const candidates: unknown[] = [
+        payload?.roles,
+        payload?.authorities,
+        payload?.role,
+        payload?.authority
+      ];
+
+      return candidates.flatMap(value => {
+        if (Array.isArray(value)) {
+          return value.map(v => String(v));
+        }
+        if (typeof value === 'string' && value.trim().length > 0) {
+          return [value];
+        }
+        return [];
+      });
+    } catch {
+      return [];
+    }
   }
 }

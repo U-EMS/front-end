@@ -1,0 +1,126 @@
+<div class="event-polls">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-900">Event Polls</h2>
+    <button 
+      *ngIf="canCreatePoll"
+      (click)="openCreatePollDialog()"
+      class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H8"></path>
+      </svg>
+      Add Poll
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    <p class="mt-2 text-gray-600">Loading polls...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+    <p class="text-red-800">{{ error }}</p>
+    <button (click)="loadPolls()" class="mt-2 text-red-600 hover:text-red-800 underline">
+      Try again
+    </button>
+  </div>
+
+  <!-- No Polls State -->
+  <div *ngIf="!loading && !error && polls.length === 0" class="text-center py-12 bg-gray-50 rounded-lg">
+    <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+    </svg>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">No polls yet</h3>
+    <p class="text-gray-600">Be the first to create a poll for this event!</p>
+  </div>
+
+  <!-- Polls List -->
+  <div *ngIf="!loading && !error && polls.length > 0" class="space-y-4">
+    <div 
+      *ngFor="let poll of polls; trackBy: trackByPollId" 
+      class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
+    >
+      <div class="flex justify-between items-start">
+        <div class="flex-1">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ poll.title }}</h3>
+          <p class="text-gray-600 mb-4">{{ poll.description }}</p>
+          
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-gray-500">
+              {{ poll.totalVotes || 0 }} {{ (poll.totalVotes || 0) === 1 ? 'vote' : 'votes' }}
+            </span>
+            
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                  [class]="getVisibilityClass(poll)">
+              {{ getVisibilityText(poll) }}
+            </span>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <button 
+            *ngIf="poll.enabled"
+            (click)="openVoteDialog(poll)"
+            class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
+          >
+            Vote Now
+          </button>
+          <button 
+            *ngIf="!poll.enabled"
+            disabled
+            class="px-6 py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed font-medium"
+          >
+            Poll Closed
+          </button>
+          
+          <!-- Disable Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+          <button 
+            *ngIf="poll.enabled && canDisablePoll"
+            (click)="disablePoll(poll)"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center gap-2"
+            title="Disable poll (no new votes can be cast)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+            </svg>
+            Disable
+          </button>
+          
+          <!-- Delete Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+          <button 
+            *ngIf="canCreatePoll"
+            (click)="deletePoll(poll)"
+            class="px-4 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors font-medium flex items-center gap-2"
+            title="Permanently delete poll (this action cannot be undone)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Poll Detail Dialog -->
+  <app-poll-detail-dialog
+    *ngIf="selectedPoll"
+    [poll]="selectedPoll"
+    [isVisible]="showPollDialog"
+    [canCreatePoll]="canCreatePoll"
+    (close)="closePollDialog()"
+    (voteSubmitted)="onVoteSubmitted($event)"
+    (pollDisabled)="onPollDisabled($event)"
+  ></app-poll-detail-dialog>
+
+  <app-create-poll-dialog
+    [isVisible]="showCreatePollDialog"
+    [eventId]="eventId"
+    (close)="closeCreatePollDialog()"
+    (pollCreated)="onPollCreated()"
+  ></app-create-poll-dialog>
+</div>

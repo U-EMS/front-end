@@ -14,11 +14,15 @@ export interface Activity {
 
 export interface Event {
   id: number;
-  name: string;
-  club: string;
-  date: Date;
-  time: string;
-  location: string;
+  name?: string;
+  title?: string;
+  club?: string;
+  date?: Date | string;
+  time?: string;
+  location?: string;
+  startAt?: string;
+  eventColor?: string;
+  bannerImage?: string;
 }
 
 export interface Poll {

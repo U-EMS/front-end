@@ -1,0 +1,60 @@
+.create-poll-dialog {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-input {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.option-input {
+  transition: all 0.15s ease-in-out;
+}
+
+.option-input:focus {
+  transform: translateX(2px);
+}
+
+.btn-remove {
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-remove:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.btn-remove:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+  .create-poll-dialog {
+    margin: 1rem;
+    max-height: calc(100vh - 2rem);
+  }
+  
+  .option-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .option-number {
+    width: auto;
+    margin-bottom: 0.5rem;
+  }
+}

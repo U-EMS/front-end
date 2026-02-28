@@ -1,0 +1,15 @@
+<div class="text-center py-12 bg-gray-50 rounded-lg">
+  <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+  </svg>
+  <h3 class="text-lg font-medium text-gray-900 mb-2">{{ title }}</h3>
+  <p class="text-gray-600 mb-4">{{ description }}</p>
+  @if (showButton && buttonText) {
+    <button 
+      (click)="onButtonClick()"
+      class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+    >
+      {{ buttonText }}
+    </button>
+  }
+</div>

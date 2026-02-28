@@ -16,8 +16,8 @@ export class EventService {
         return this.apiService.get<any[]>(this.endpoint);
     }
 
-    getPublicEvents(): Observable<any[]> {
-        return this.apiService.get<any[]>(`${this.endpoint}/public`);
+    getPublicEvents(): Observable<Event[]> {
+        return this.apiService.get<Event[]>(`${this.endpoint}/public`);
     }
 
     getEventById(id: number): Observable<any> {

@@ -16,6 +16,7 @@ import { EventDetail } from './modules/events/components/event-detail/event-deta
 import { EventCreate } from './modules/events/components/event-create/event-create';
 import { ActivityTreeComponent } from './modules/activities/components/activity-tree/activity-tree.component';
 import { StudentProfile } from './modules/students/components/student-profile/student-profile';
+import { PollResultsPageComponent } from './modules/events/components/poll-results-page/poll-results-page.component';
 
 export const routes: Routes = [
     {
@@ -95,6 +96,12 @@ export const routes: Routes = [
         component: EventCreate,
         canActivate: [AuthGuard, RoleGuard],
         title: 'Create Event - EMS'
+    },
+    {
+        path: 'events/:eventId/poll-results',
+        component: PollResultsPageComponent,
+        canActivate: [AuthGuard, NavigationGuard],
+        title: 'Poll Results - EMS'
     },
 
     {

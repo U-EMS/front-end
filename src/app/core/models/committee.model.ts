@@ -62,6 +62,7 @@ export interface CommitteeResponseDTO {
   };
   members: any[];
   createdAt: string;
+  deletedAt?: string;
 }
 
 export interface CommitteeMemberCount {

@@ -1,0 +1,52 @@
+<div class="poll-results-page">
+  <!-- Header Component -->
+  <app-poll-results-header 
+    [eventTitle]="eventTitle" 
+    (backClicked)="goBack()">
+  </app-poll-results-header>
+
+  <!-- Content -->
+  <div class="max-w-7xl mx-auto px-8 py-12">
+    <!-- Loading State -->
+    @if (loading) {
+      <div class="text-center py-20">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600 mb-6"></div>
+        <p class="text-gray-600 font-medium">Loading poll results...</p>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error) {
+      <div class="text-center py-20">
+        <div class="bg-red-50 text-red-600 p-8 rounded-3xl border border-red-100 mb-6 max-w-2xl mx-auto">
+          <h3 class="text-xl font-bold mb-2">Error Loading Results</h3>
+          <p>{{ error }}</p>
+        </div>
+        <button (click)="loadPollsWithResults()" class="text-violet-600 font-bold hover:underline">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Results Content -->
+    @if (!loading && !error) {
+      <!-- Statistics Cards Component -->
+      <app-poll-statistics-cards 
+        [totalPolls]="polls.length"
+        [totalVotes]="getTotalVotes()"
+        [activePollsCount]="getActivePollsCount()">
+      </app-poll-statistics-cards>
+
+      <!-- No Polls State Component -->
+      @if (polls.length === 0) {
+        <app-no-polls-state></app-no-polls-state>
+      }
+
+      <!-- Poll Results List Component -->
+      <app-poll-results-list 
+        [pollsWithVotes]="getPollsWithVotes()"
+        [pollsWithoutVotes]="getPollsWithoutVotes()">
+      </app-poll-results-list>
+    }
+  </div>
+</div>

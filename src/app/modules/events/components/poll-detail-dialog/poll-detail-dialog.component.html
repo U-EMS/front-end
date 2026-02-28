@@ -1,0 +1,126 @@
+<div 
+  *ngIf="isVisible" 
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+  (click)="onBackdropClick($event)"
+>
+  <div class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <!-- Header -->
+    <div class="border-b border-gray-200 px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex-1">
+          <h2 class="text-xl font-semibold text-gray-900">{{ poll.title }}</h2>
+          <div class="flex items-center gap-2 mt-1">
+            <span *ngIf="!poll.enabled" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+              Disabled
+            </span>
+            <span *ngIf="poll.enabled" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              Active
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Disable Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+          <button 
+            *ngIf="poll.enabled && canDisablePoll"
+            (click)="disablePoll()"
+            class="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center gap-2 text-sm"
+            title="Disable poll (no new votes can be cast)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+            </svg>
+            Disable
+          </button>
+          
+          <!-- Delete Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+          <button 
+            *ngIf="canCreatePoll"
+            (click)="deletePoll()"
+            class="px-3 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors font-medium flex items-center gap-2 text-sm"
+            title="Permanently delete poll (this action cannot be undone)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Delete
+          </button>
+          
+          <button 
+            (click)="closeDialog()"
+            class="text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="p-6">
+      <!-- Error Message -->
+      <div *ngIf="error" class="mb-4 bg-red-50 border border-red-200 rounded-lg p-4">
+        <p class="text-red-800">{{ error }}</p>
+      </div>
+
+      <!-- Poll Description -->
+      <div class="mb-6">
+        <p class="text-gray-600">{{ poll?.description }}</p>
+      </div>
+
+      <!-- Poll Options -->
+      <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Select an option:</h3>
+        <div class="space-y-3">
+          <label 
+            *ngFor="let option of poll?.options; trackBy: trackByOptionId; let i = index" 
+            class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+            [class.border-blue-500]="selectedOptionId === option.id"
+            [class.bg-blue-50]="selectedOptionId === option.id"
+          >
+            <input
+              type="radio"
+              [name]="'poll-' + poll?.id"
+              [value]="option.id"
+              [(ngModel)]="selectedOptionId"
+              (change)="selectOption(option.id)"
+              class="mr-3 text-blue-600 focus:ring-blue-500"
+            />
+            <div class="flex-1">
+              <div class="flex justify-between items-center">
+                <span class="font-medium text-gray-900">{{ option.optionText }}</span>
+                <span class="text-sm text-gray-500">{{ getVotePercentage(option) }}</span>
+              </div>
+              <!-- Vote Count Bar -->
+              <div class="mt-2 w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  [style.width.%]="getVotePercentage(option)"
+                ></div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <button
+          (click)="closeDialog()"
+          class="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          (click)="submitVote()"
+          [disabled]="selectedOptionId === null || loading"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+        >
+          <span *ngIf="loading" class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
+          {{ loading ? 'Submitting...' : 'Submit Vote' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { EventService } from '../../services/event.service';
 import { EventVisibility } from '../../../../core/models/event.model';
 
@@ -41,6 +41,10 @@ export class AddEventDialog implements OnInit {
   }
 
   ngOnChanges(): void {
+    if (this.eventForm) {
+      this.applyDeadlineValidationRules();
+    }
+
     if (this.isVisible && this.editMode && this.eventData) {
       this.patchForm();
     }
@@ -65,26 +69,43 @@ export class AddEventDialog implements OnInit {
       tags: [''],
       activityId: [this.activityId],
       committeeId: [this.committeeId]
-    }, { validators: this.dateLessThan('deadline', 'startAt') });
+    });
+
+    this.applyDeadlineValidationRules();
+  }
+
+  private applyDeadlineValidationRules(): void {
+    if (!this.eventForm) return;
+
+    const deadlineControl = this.eventForm.get('deadline');
+    if (this.editMode) {
+      deadlineControl?.clearValidators();
+      this.eventForm.clearValidators();
+    } else {
+      deadlineControl?.setValidators(Validators.required);
+      this.eventForm.setValidators(this.dateLessThan('deadline', 'startAt'));
+    }
+
+    deadlineControl?.updateValueAndValidity({ emitEvent: false });
+    this.eventForm.updateValueAndValidity({ emitEvent: false });
   }
 
   private patchForm(): void {
     if (!this.eventForm) return;
 
-    // Get current time and set future dates for editing
     const now = new Date();
-    const startTime = new Date(now.getTime() + 10 * 60 * 1000); // 10 minutes from now
-    const deadlineTime = new Date(now.getTime() + 5 * 60 * 1000); // 5 minutes from now
-    const endTime = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours from now
+    const fallbackStart = this.formatDate(new Date(now.getTime() + 10 * 60 * 1000));
+    const fallbackDeadline = this.formatDate(new Date(now.getTime() + 5 * 60 * 1000));
+    const fallbackEnd = this.formatDate(new Date(now.getTime() + 24 * 60 * 60 * 1000));
 
     this.eventForm.patchValue({
       title: this.eventData.title,
       description: this.eventData.description,
-      startAt: this.formatDate(startTime), // Use future time instead of old time
-      endAt: this.formatDate(endTime), // Use future time instead of old time
+      startAt: this.formatDateString(this.eventData.startAt) || fallbackStart,
+      endAt: this.formatDateString(this.eventData.endAt) || fallbackEnd,
       location: this.eventData.location,
-      visibility: this.eventData.visibility,
-      deadline: this.formatDate(deadlineTime), // Use future time instead of old time
+      visibility: this.normalizeVisibility(this.eventData.visibility) || EventVisibility.PUBLIC,
+      deadline: this.formatDateString(this.eventData.deadline) || fallbackDeadline,
       status: this.eventData.status,
       eventColor: this.eventData.eventColor || '#8B5CF6',
       tags: Array.isArray(this.eventData.tags) ? this.eventData.tags.join(', ') : this.eventData.tags,
@@ -104,10 +125,12 @@ export class AddEventDialog implements OnInit {
     return date.toISOString().slice(0, 16);
   }
 
-  dateLessThan(from: string, to: string) {
-    return (group: FormGroup): { [key: string]: any } | null => {
-      const f = group.controls[from];
-      const t = group.controls[to];
+  dateLessThan(from: string, to: string): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const group = control as FormGroup;
+      const f = group.controls?.[from];
+      const t = group.controls?.[to];
+      if (!f || !t) return null;
       if (f.value && t.value && f.value > t.value) {
         return {
           dates: 'Deadline must be before Start date'
@@ -154,6 +177,7 @@ export class AddEventDialog implements OnInit {
     const formValue = this.eventForm.value;
     const eventData = {
       ...formValue,
+      visibility: this.normalizeVisibility(formValue.visibility) || EventVisibility.PUBLIC,
       activityId: this.activityId,
       committeeId: this.committeeId,
       tags: formValue.tags ? formValue.tags.split(',').map((t: string) => t.trim()) : []
@@ -272,5 +296,13 @@ export class AddEventDialog implements OnInit {
     } finally {
       this.bannerUploading = false;
     }
+  }
+
+  private normalizeVisibility(value: unknown): EventVisibility | null {
+    if (typeof value !== 'string') return null;
+    const normalized = value.trim().toUpperCase();
+    if (normalized === EventVisibility.PUBLIC) return EventVisibility.PUBLIC;
+    if (normalized === EventVisibility.PRIVATE) return EventVisibility.PRIVATE;
+    return null;
   }
 }

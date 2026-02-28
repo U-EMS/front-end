@@ -1,0 +1,67 @@
+::ng-deep .fc {
+  font-family: inherit;
+  --fc-border-color: #f3f4f6; /* Tailwind gray-100 */
+  --fc-button-text-color: #4f46e5;
+  --fc-button-bg-color: #ede9fe;
+  --fc-button-border-color: #ede9fe;
+  --fc-button-hover-bg-color: #ddd6fe;
+  --fc-button-hover-border-color: #ddd6fe;
+  --fc-button-active-bg-color: #8b5cf6;
+  --fc-button-active-border-color: #8b5cf6;
+  --fc-button-active-text-color: white;
+  --fc-event-bg-color: #8b5cf6;
+  --fc-event-border-color: #8b5cf6;
+  --fc-today-bg-color: #f5f3ff;
+}
+
+::ng-deep .fc-toolbar-title {
+  font-size: 1.25rem !important;
+  font-weight: 600 !important;
+  color: #111827;
+}
+
+::ng-deep .fc-button {
+  font-weight: 500 !important;
+  text-transform: capitalize !important;
+  border-radius: 0.5rem !important;
+  box-shadow: none !important;
+  padding: 0.4rem 1rem !important;
+  transition: all 0.2s !important;
+}
+
+::ng-deep .fc-button-primary:disabled {
+  background-color: #f3f4f6 !important;
+  border-color: #f3f4f6 !important;
+  color: #9ca3af !important;
+}
+
+::ng-deep .fc-col-header-cell-cushion {
+  padding: 0.75rem !important;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+::ng-deep .fc-daygrid-day-number {
+  padding: 0.5rem !important;
+  font-weight: 500;
+  color: #374151;
+}
+
+::ng-deep .fc-event {
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none !important;
+  transition: transform 0.1s ease-in-out;
+}
+
+::ng-deep .fc-event:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+::ng-deep .fc-event-title, ::ng-deep .fc-event-time {
+  padding: 0 2px;
+}

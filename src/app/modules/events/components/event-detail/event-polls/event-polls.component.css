@@ -1,0 +1,39 @@
+.event-polls {
+  margin-top: 2rem;
+}
+
+.poll-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.poll-card:hover {
+  transform: translateY(-1px);
+}
+
+.poll-option-preview {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .poll-card {
+    padding: 1rem;
+  }
+  
+  .poll-card .flex {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .poll-card button {
+    margin-left: 0;
+    margin-top: 0.5rem;
+  }
+}

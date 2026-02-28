@@ -1,0 +1,65 @@
+<div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow">
+  <div class="flex justify-between items-start">
+    <div class="flex-1">
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ poll.title }}</h3>
+      <p class="text-gray-600 mb-4">{{ poll.description }}</p>
+      
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-500">
+          {{ poll.totalVotes || 0 }} {{ (poll.totalVotes || 0) === 1 ? 'vote' : 'votes' }}
+        </span>
+        
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+              [class]="getVisibilityClass(poll)">
+          {{ getVisibilityText(poll) }}
+        </span>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      @if (poll.enabled) {
+        <button 
+          (click)="onVote()"
+          class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
+        >
+          Vote Now
+        </button>
+      } @else {
+        <button 
+          disabled
+          class="px-6 py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed font-medium"
+        >
+          Poll Closed
+        </button>
+      }
+      
+      <!-- Disable Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+      @if (poll.enabled && canDisablePoll) {
+        <button 
+          (click)="onDisable()"
+          class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center gap-2"
+          title="Disable poll (no new votes can be cast)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+          </svg>
+          Disable
+        </button>
+      }
+      
+      <!-- Delete Poll Button - Only for ACTIVITY_PRESIDENT and WEB_MANAGER -->
+      @if (canCreatePoll) {
+        <button 
+          (click)="onDelete()"
+          class="px-4 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors font-medium flex items-center gap-2"
+          title="Permanently delete poll (this action cannot be undone)"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          Delete
+        </button>
+      }
+    </div>
+  </div>
+</div>

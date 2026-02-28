@@ -93,7 +93,8 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
         console.log('Committees length:', committees?.length);
         console.log('Committees array:', committees);
 
-        this.committees = committees || [];
+        // Filter out soft-deleted committees (temporary frontend fix)
+        this.committees = (committees || []).filter(committee => !committee.deletedAt);
         console.log('Set this.committees to:', this.committees);
 
         this.loadMemberCounts();
@@ -336,16 +337,34 @@ export class ActivityCommitteesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.log('Delete confirmed, removing from frontend only...');
+    console.log('Delete confirmed, calling soft delete API...');
 
-    // Remove from UI only (frontend-only delete)
-    this.committees = this.committees.filter(c => c.id !== committeeId);
-    this.committeesWithMemberCount = this.committeesWithMemberCount.filter(c => c.id !== committeeId);
+    // Call the soft delete API
+    this.committeeService.deleteCommittee(committeeId).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: () => {
+        console.log('Committee soft deleted successfully');
+        // Remove from UI after successful API call
+        this.committees = this.committees.filter(c => c.id !== committeeId);
+        this.committeesWithMemberCount = this.committeesWithMemberCount.filter(c => c.id !== committeeId);
 
-    console.log('Frontend delete completed');
-    console.log('- Committees before:', this.committees.length + 1, 'after:', this.committees.length);
-    console.log('- WithMemberCount before:', this.committeesWithMemberCount.length + 1, 'after:', this.committeesWithMemberCount.length);
-    console.log('Committee ID removed:', committeeId);
-    console.log('Remaining committee IDs:', this.committees.map(c => c.id));
+        console.log('Frontend update completed');
+        console.log('- Committees before:', this.committees.length + 1, 'after:', this.committees.length);
+        console.log('- WithMemberCount before:', this.committeesWithMemberCount.length + 1, 'after:', this.committeesWithMemberCount.length);
+        console.log('Committee ID removed:', committeeId);
+        console.log('Remaining committee IDs:', this.committees.map(c => c.id));
+      },
+      error: (err) => {
+        console.error('Error deleting committee:', err);
+        if (err.status === 403) {
+          alert('You do not have permission to delete this committee. Only the activity president can delete committees.');
+        } else if (err.status === 404) {
+          alert('Committee not found.');
+        } else {
+          alert('Failed to delete committee. Please try again.');
+        }
+      }
+    });
   }
 }

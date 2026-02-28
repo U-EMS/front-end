@@ -1,0 +1,21 @@
+<!-- Header -->
+<div class="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+  <div class="max-w-7xl mx-auto px-8 py-3">
+    <div class="flex items-center gap-4">
+      <button 
+        (click)="onBackClick()"
+        class="flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Event
+      </button>
+    </div>
+    
+    <div class="text-center">
+      <h1 class="text-4xl font-bold">Poll Results</h1>
+      <p class="text-xl text-white/90">{{ eventTitle || 'Event' }} Polls</p>
+    </div>
+  </div>
+</div>

@@ -38,6 +38,7 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   error: string | null = null;
   profileImageBlobUrls: { [key: number]: string } = {};
+  showLegend: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -207,51 +208,30 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
 
             // Add Committee Head if exists
             if (committee.head) {
-              const headNode: TreeNode = {
-                id: `committee-head-${committee.committeeId}-${committee.head.id}`,
-                name: committee.head.fullName,
-                role: 'Committee Head',
-                userId: committee.head.id,
-                expanded: true,
-                children: []
-              };
+              // Attach head details directly to the Committee node instead of a separate node
+              committeeNode.userId = committee.head.id;
+              // Add a non-standard property just in case we need to know who the head is 
+              // (but name should still be the committee name, so we use userId for the avatar)
+              (committeeNode as any).headName = committee.head.fullName;
 
               // Load committee head's profile image
               this.loadProfileImage(committee.head.id);
+            }
 
-              // Add Committee Members as children of the Committee Head
-              if (committee.members && committee.members.length > 0) {
-                committee.members.forEach((member: PersonSummary) => {
-                  headNode.children!.push({
-                    id: `committee-member-${committee.committeeId}-${member.id}`,
-                    name: member.fullName,
-                    role: 'Committee Member',
-                    userId: member.id,
-                    children: []
-                  });
-
-                  // Load committee member's profile image
-                  this.loadProfileImage(member.id);
+            // Add Committee Members directly as children of the Committee node
+            if (committee.members && committee.members.length > 0) {
+              committee.members.forEach((member: PersonSummary) => {
+                committeeNode.children!.push({
+                  id: `committee-member-${committee.committeeId}-${member.id}`,
+                  name: member.fullName,
+                  role: 'Committee Member',
+                  userId: member.id,
+                  children: []
                 });
-              }
 
-              committeeNode.children!.push(headNode);
-            } else {
-              // If no committee head, add members directly to committee
-              if (committee.members && committee.members.length > 0) {
-                committee.members.forEach((member: PersonSummary) => {
-                  committeeNode.children!.push({
-                    id: `committee-member-${committee.committeeId}-${member.id}`,
-                    name: member.fullName,
-                    role: 'Committee Member',
-                    userId: member.id,
-                    children: []
-                  });
-
-                  // Load committee member's profile image
-                  this.loadProfileImage(member.id);
-                });
-              }
+                // Load committee member's profile image
+                this.loadProfileImage(member.id);
+              });
             }
 
             directorNode.children!.push(committeeNode);
@@ -405,5 +385,61 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
     Object.values(this.profileImageBlobUrls).forEach(url => {
       URL.revokeObjectURL(url);
     });
+  }
+  // activity-tree.component.ts (updated methods)
+  // Add these new methods for enhanced functionality
+
+  getRoleBadgeColor(role: string): string {
+    const roleMap: { [key: string]: string } = {
+      'president': 'amber',
+      'web manager': 'cyan',
+      'director': 'blue',
+      'committee head': 'purple',
+      'committee member': 'emerald',
+      'committee': 'indigo'
+    };
+    return roleMap[role.toLowerCase()] || 'gray';
+  }
+
+  getNodeLevel(level: number): string {
+    return `level-${level}`;
+  }
+
+  hasChildren(node: TreeNode): boolean {
+    return !!(node.children && node.children.length > 0);
+  }
+
+  getCommitteeStats(node: TreeNode): { total: number } {
+    if (!node.children) return { total: 0 };
+
+    const committees = node.children.filter(c => c.role === 'Committee');
+    const total = committees.reduce((acc, c) => acc + (c.children?.length || 0), 0);
+
+    return { total };
+  }
+  // activity-tree.component.ts (updated with helper methods)
+
+  getRoleStyles(role: string): string {
+    const styles: Record<string, string> = {
+      'president': 'border-amber-400 shadow-amber-100',
+      'web manager': 'border-cyan-400 shadow-cyan-100',
+      'director': 'border-blue-400 shadow-blue-100',
+      'committee head': 'border-purple-400 shadow-purple-100',
+      'committee member': 'border-emerald-400 shadow-emerald-100',
+      'committee': 'border-indigo-400 shadow-indigo-100'
+    };
+    return styles[role.toLowerCase()] || 'border-gray-300 shadow-gray-100';
+  }
+
+  getRoleBadgeClasses(role: string): string {
+    const classes: Record<string, string> = {
+      'president': 'bg-amber-100 text-amber-700 border-amber-200',
+      'web manager': 'bg-cyan-100 text-cyan-700 border-cyan-200',
+      'director': 'bg-blue-100 text-blue-700 border-blue-200',
+      'committee head': 'bg-purple-100 text-purple-700 border-purple-200',
+      'committee member': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      'committee': 'bg-indigo-100 text-indigo-700 border-indigo-200'
+    };
+    return classes[role.toLowerCase()] || 'bg-gray-100 text-gray-700 border-gray-200';
   }
 }

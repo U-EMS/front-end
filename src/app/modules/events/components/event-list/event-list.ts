@@ -52,7 +52,14 @@ export class EventList implements OnInit {
 
     // Apply status filter
     if (this.filter !== 'all') {
-      filtered = filtered.filter(event => (event.status || '').toLowerCase() === this.filter.toLowerCase());
+      const selected = this.filter.toLowerCase();
+      filtered = filtered.filter(event => {
+        const status = (event.status || '').toLowerCase();
+        if (selected === 'ended') {
+          return status === 'ended' || status === 'finished';
+        }
+        return status === selected;
+      });
     }
 
     // Apply search filter
@@ -79,6 +86,7 @@ export class EventList implements OnInit {
     switch (s) {
       case 'upcoming': return '#8B5CF6';
       case 'live': return '#10B981';
+      case 'ended': return '#6B7280';
       case 'finished': return '#6B7280';
       default: return '#8B5CF6';
     }
@@ -90,7 +98,8 @@ export class EventList implements OnInit {
     switch (s) {
       case 'upcoming': return 'Upcoming';
       case 'live': return 'Live';
-      case 'finished': return 'Finished';
+      case 'ended': return 'Ended';
+      case 'finished': return 'Ended';
       default: return status.charAt(0).toUpperCase() + status.slice(1);
     }
   }

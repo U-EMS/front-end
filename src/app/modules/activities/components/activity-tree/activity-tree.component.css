@@ -45,7 +45,443 @@ header {
   position: relative;
 }
 
-/* Node Card - Clean Design */
+/* Director Card */
+.director-card {
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.1);
+  border: 2px solid #3b82f6;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.director-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  border-color: #2563eb;
+}
+
+/* Director Image Section */
+.director-image-section {
+  position: relative;
+  width: 100%;
+  height: 100px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+  margin: 0;
+  padding: 0;
+  border-radius: 10px 10px 0 0;
+  line-height: 0;
+  font-size: 0;
+}
+
+.director-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  max-width: none;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.director-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+/* Director Icon */
+.director-icon {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  padding: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+}
+
+/* Director Name Section */
+.director-name-section {
+  background: white;
+  padding: 16px 8px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.director-name {
+  font-weight: bold;
+  color: #1f2937;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.director-role {
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: 1px solid #3b82f6;
+}
+
+/* Committee Card */
+.committee-card {
+  display: flex;
+  flex-direction: column;
+  width: 160px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.1);
+  border: 2px solid #9333ea;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.committee-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  border-color: #7c3aed;
+}
+
+/* Committee Title Section */
+.committee-title-section {
+  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.committee-title {
+  color: white;
+  font-weight: bold;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+/* Committee Head Image Section */
+.committee-head-image-section {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f3e8ff 0%, #faf5ff 100%);
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  font-size: 0;
+}
+
+.committee-head-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  max-width: none;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.committee-head-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* Committee Icon */
+.committee-icon {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  padding: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+}
+
+/* Committee Head Name Section */
+.committee-head-name-section {
+  background: white;
+  padding: 12px 8px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-top: -4px;
+}
+
+.committee-head-name {
+  font-weight: bold;
+  color: #1f2937;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.committee-flag {
+  background: #f3e8ff;
+  color: #6b21a8;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border: 1px solid #9333ea;
+}
+
+/* Committee Member Card */
+.member-card {
+  display: flex;
+  flex-direction: column;
+  width: 140px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 2px solid #e5e7eb;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.member-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-color: #10b981;
+}
+
+/* Member Image Section */
+.member-image-section {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+  margin: 0;
+  padding: 0;
+  border-radius: 8px 8px 0 0;
+  line-height: 0;
+  font-size: 0;
+}
+
+.member-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  max-width: none;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.member-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* Member Name Section */
+.member-name-section {
+  background: white;
+  padding: 10px 6px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.member-name {
+  font-weight: bold;
+  color: #1f2937;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.member-role {
+  background: #ecfdf5;
+  color: #047857;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 7px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  border: 1px solid #10b981;
+}
+
+/* President Card - Special Design */
+.president-card {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  border: 2px solid #f59e0b;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.president-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  border-color: #d97706;
+}
+
+/* President Image Section */
+.president-image-section {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fef3c7 0%, #fef9e7 100%);
+  margin: 0;
+  padding: 0;
+  border-radius: 14px 14px 0 0;
+  line-height: 0;
+  font-size: 0;
+}
+
+.president-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  max-width: none;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.president-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: white;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+/* President Crown */
+.president-crown {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+}
+
+/* President Name Section */
+.president-name-section {
+  background: white;
+  padding: 20px 8px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.president-name {
+  font-weight: bold;
+  color: #1f2937;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.president-label {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid #f59e0b;
+}
+
+/* Node Card - Clean Design (for non-president levels) */
 .node-card {
   display: flex;
   flex-direction: column;
@@ -68,14 +504,7 @@ header {
   border-color: #3b82f6;
 }
 
-/* Level-based Styling */
-.node-card.level-0 {
-  background: linear-gradient(135deg, #fef3c7 0%, #fef9e7 100%);
-  border-color: #f59e0b;
-  min-width: 150px;
-  max-width: 190px;
-  padding: 14px;
-}
+/* Level-based Styling (excluding level-0 which uses president-card) */
 
 .node-card.level-1 {
   background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
@@ -92,7 +521,7 @@ header {
   border-color: #10b981;
 }
 
-/* Avatar */
+/* Avatar (excluding level-0 which uses president-card) */
 .node-avatar {
   width: 36px;
   height: 36px;
@@ -109,35 +538,13 @@ header {
   flex-shrink: 0;
 }
 
-.level-0 .node-avatar {
-  width: 44px;
-  height: 44px;
-  font-size: 14px;
-  border-color: #f59e0b;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
-}
-
-/* Node Content */
-.node-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  flex: 1;
-  width: 100%;
-}
-
-/* Node Icon */
+/* Node Icon (excluding level-0 which uses president-card) */
 .node-icon {
   font-size: 18px;
   margin-bottom: 4px;
 }
 
-.level-0 .node-icon {
-  font-size: 22px;
-}
-
-/* Node Name */
+/* Node Name (excluding level-0 which uses president-card) */
 .node-name {
   font-weight: bold;
   color: #1f2937;
@@ -146,11 +553,7 @@ header {
   line-height: 1.2;
 }
 
-.level-0 .node-name {
-  font-size: 14px;
-}
-
-/* Node Role */
+/* Node Role (excluding level-0 which uses president-card) */
 .node-role {
   font-size: 8px;
   font-weight: 600;
@@ -160,11 +563,6 @@ header {
   padding: 2px 8px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.5);
-}
-
-.level-0 .node-role {
-  font-size: 9px;
-  padding: 3px 10px;
 }
 
 /* Member Count */
@@ -256,6 +654,126 @@ header {
 
 /* Responsive Design */
 @media (max-width: 1024px) {
+  .president-card {
+    width: 180px;
+  }
+  
+  .director-card {
+    width: 160px;
+  }
+  
+  .committee-card {
+    width: 140px;
+  }
+  
+  .member-card {
+    width: 120px;
+  }
+  
+  .president-image-section {
+    height: 100px;
+  }
+  
+  .director-image-section {
+    height: 85px;
+  }
+  
+  .committee-image-section {
+    height: 75px;
+  }
+  
+  .committee-head-image-section {
+    height: 65px;
+  }
+  
+  .member-image-section {
+    height: 65px;
+  }
+  
+  .president-avatar-placeholder {
+    font-size: 20px;
+  }
+  
+  .director-avatar-placeholder {
+    font-size: 18px;
+  }
+  
+  .committee-avatar-placeholder {
+    font-size: 16px;
+  }
+  
+  .committee-head-avatar-placeholder {
+    font-size: 14px;
+  }
+  
+  .member-avatar-placeholder {
+    font-size: 14px;
+  }
+  
+  .president-crown svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .director-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .committee-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .president-name {
+    font-size: 12px;
+  }
+  
+  .director-name {
+    font-size: 11px;
+  }
+  
+  .committee-name {
+    font-size: 10px;
+  }
+  
+  .committee-title {
+    font-size: 9px;
+  }
+  
+  .committee-head-name {
+    font-size: 9px;
+  }
+  
+  .member-name {
+    font-size: 9px;
+  }
+  
+  .president-label {
+    font-size: 9px;
+    padding: 3px 10px;
+  }
+  
+  .director-role {
+    font-size: 8px;
+    padding: 2px 8px;
+  }
+  
+  .committee-role {
+    font-size: 7px;
+    padding: 2px 6px;
+  }
+  
+  .committee-flag {
+    font-size: 6px;
+    padding: 1px 4px;
+  }
+  
+  .member-role {
+    font-size: 6px;
+    padding: 1px 4px;
+  }
+  
   .node-card {
     min-width: 110px;
     max-width: 150px;
@@ -266,12 +784,6 @@ header {
     width: 32px;
     height: 32px;
     font-size: 10px;
-  }
-  
-  .level-0 .node-avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 12px;
   }
   
   .children-row {
@@ -286,6 +798,126 @@ header {
     text-align: center;
   }
   
+  .president-card {
+    width: 160px;
+  }
+  
+  .director-card {
+    width: 140px;
+  }
+  
+  .committee-card {
+    width: 120px;
+  }
+  
+  .member-card {
+    width: 100px;
+  }
+  
+  .president-image-section {
+    height: 80px;
+  }
+  
+  .director-image-section {
+    height: 70px;
+  }
+  
+  .committee-image-section {
+    height: 60px;
+  }
+  
+  .committee-head-image-section {
+    height: 50px;
+  }
+  
+  .member-image-section {
+    height: 50px;
+  }
+  
+  .president-avatar-placeholder {
+    font-size: 18px;
+  }
+  
+  .director-avatar-placeholder {
+    font-size: 16px;
+  }
+  
+  .committee-avatar-placeholder {
+    font-size: 14px;
+  }
+  
+  .committee-head-avatar-placeholder {
+    font-size: 12px;
+  }
+  
+  .member-avatar-placeholder {
+    font-size: 12px;
+  }
+  
+  .president-crown svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .director-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .committee-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .president-name {
+    font-size: 11px;
+  }
+  
+  .director-name {
+    font-size: 10px;
+  }
+  
+  .committee-name {
+    font-size: 9px;
+  }
+  
+  .committee-title {
+    font-size: 8px;
+  }
+  
+  .committee-head-name {
+    font-size: 8px;
+  }
+  
+  .member-name {
+    font-size: 8px;
+  }
+  
+  .president-label {
+    font-size: 8px;
+    padding: 2px 8px;
+  }
+  
+  .director-role {
+    font-size: 7px;
+    padding: 2px 6px;
+  }
+  
+  .committee-role {
+    font-size: 6px;
+    padding: 1px 4px;
+  }
+  
+  .committee-flag {
+    font-size: 5px;
+    padding: 1px 3px;
+  }
+  
+  .member-role {
+    font-size: 5px;
+    padding: 1px 3px;
+  }
+  
   .node-card {
     min-width: 100px;
     max-width: 130px;
@@ -296,12 +928,6 @@ header {
     width: 28px;
     height: 28px;
     font-size: 9px;
-  }
-  
-  .level-0 .node-avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 10px;
   }
   
   .children-row {

@@ -1,0 +1,45 @@
+<div class="poll-chart">
+  <div class="chart-header mb-4">
+    <h3 class="text-lg font-semibold text-gray-900">{{ poll.title }}</h3>
+    <p class="text-sm text-gray-600">{{ poll.description }}</p>
+    <p class="text-xs text-gray-500 mt-1">Total votes: {{ totalVotes }}</p>
+  </div>
+
+  @if (chartData.length > 0) {
+    <div class="chart-container" [style.height.px]="maxHeight + 60">
+      <!-- Y-axis labels -->
+      <div class="y-axis">
+        @for (tick of getYAxisTicks(); track tick) {
+          <div 
+            class="y-tick"
+            [style.bottom.px]="(tick / maxVotes) * maxHeight"
+          >
+            {{ tick }}
+          </div>
+        }
+      </div>
+
+      <!-- Chart bars -->
+      <div class="chart-bars">
+        @for (item of chartData; track item.label; let i = $index) {
+          <div class="bar-container">
+            <div class="bar-wrapper" [style.height.px]="maxHeight">
+              <div 
+                class="bar {{ getBarColor(i) }}"
+                [style.height.px]="getBarHeight(item.value)"
+                [title]="'${item.label}: ${item.value} votes (${item.percentage.toFixed(1)}%)'"
+              ></div>
+            </div>
+            <div class="bar-label">{{ item.label }}</div>
+            <div class="bar-value">{{ item.value }} ({{ item.percentage.toFixed(1) }}%)</div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- No votes message -->
+    <div class="no-votes text-center py-8">
+      <p class="text-gray-500">No votes have been cast yet for this poll.</p>
+    </div>
+  }
+</div>

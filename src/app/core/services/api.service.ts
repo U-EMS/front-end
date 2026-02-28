@@ -51,14 +51,16 @@ export class ApiService {
   }
 
   post<T>(endpoint: string, data: any): Observable<T> {
+    const headers = data instanceof FormData ? this.getAuthHeaders() : this.getHeaders();
     return this.http.post<T>(`${this.apiUrl}${endpoint}`, data, {
-      headers: this.getHeaders()
+      headers
     });
   }
 
   put<T>(endpoint: string, data: any): Observable<T> {
+    const headers = data instanceof FormData ? this.getAuthHeaders() : this.getHeaders();
     return this.http.put<T>(`${this.apiUrl}${endpoint}`, data, {
-      headers: this.getHeaders()
+      headers
     });
   }
 
@@ -69,8 +71,9 @@ export class ApiService {
   }
 
   patch<T>(endpoint: string, data: any): Observable<T> {
+    const headers = data instanceof FormData ? this.getAuthHeaders() : this.getHeaders();
     return this.http.patch<T>(`${this.apiUrl}${endpoint}`, data, {
-      headers: this.getHeaders()
+      headers
     });
   }
 

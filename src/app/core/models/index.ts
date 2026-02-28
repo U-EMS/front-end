@@ -3,7 +3,6 @@ export * from './committee.model';
 export * from './student-activity.model';
 export * from './event.model';
 export * from './poll.model';
-export * from './poll-option.model';
 export * from './vote.model';
 export * from './activity-director.model';
 export * from './committee-member.model';

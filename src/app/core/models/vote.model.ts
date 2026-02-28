@@ -7,3 +7,16 @@ export interface Vote {
   user?: User;
   createdAt?: string;
 }
+
+export interface VoteRequestDTO {
+  pollId: number;
+  optionId: number;
+}
+
+export interface VoteResponseDTO {
+  id: number;
+  pollId: number;
+  optionId: number;
+  userId: number;
+  votedAt: string;
+}

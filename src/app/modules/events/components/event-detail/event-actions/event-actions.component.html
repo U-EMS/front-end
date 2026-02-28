@@ -1,0 +1,76 @@
+<!-- Registration Progress -->
+<div class="mb-8">
+  <div class="flex justify-between items-center mb-3">
+    <span class="text-sm font-medium text-gray-600">Registration Progress</span>
+    <span class="text-sm font-bold text-gray-900">{{ registeredCount }}/{{ maxSpots }} Spots</span>
+  </div>
+  <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+    <div 
+      class="h-full transition-all duration-500 ease-out rounded-full"
+      [class]="getRegistrationColor()"
+      [style.width.%]="getRegistrationPercentage()"
+    ></div>
+  </div>
+  <div class="flex justify-between items-center mt-2">
+    <span class="text-xs text-gray-500">{{ getRegistrationStatus() }}</span>
+    <span class="text-xs text-gray-500">{{ getRegistrationPercentage() | number:'1.0' }}% Full</span>
+  </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="flex flex-col sm:flex-row gap-4 mb-8">
+  @if (!isJoined) {
+    <button
+      (click)="onJoinEvent()"
+      [disabled]="joinLoading || getRegistrationPercentage() >= 100"
+      class="flex-1 bg-violet-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-violet-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+    >
+      @if (joinLoading) {
+        <div class="flex items-center justify-center gap-3">
+          <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          Joining...
+        </div>
+      } @else {
+        Join Event
+      }
+    </button>
+  } @else {
+    <button
+      (click)="onLeaveEvent()"
+      [disabled]="joinLoading"
+      class="flex-1 bg-red-500 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+    >
+      @if (joinLoading) {
+        <div class="flex items-center justify-center gap-3">
+          <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          Leaving...
+        </div>
+      } @else {
+        Leave Event
+      }
+    </button>
+  }
+
+  @if (canCreatePoll) {
+    <button
+      (click)="onCreatePoll()"
+      class="bg-white border-2 border-violet-600 text-violet-600 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-violet-50 transition-all shadow-lg hover:shadow-xl"
+    >
+      Create Poll
+    </button>
+  }
+
+  <button
+    (click)="onViewPollResults()"
+    class="bg-white border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl"
+  >
+    View Results
+  </button>
+</div>
+
+<!-- Error Message -->
+@if (leaveError) {
+  <div class="bg-red-50 text-red-600 p-4 rounded-2xl border border-red-100 mb-6">
+    <p class="font-medium">{{ leaveError }}</p>
+  </div>
+}

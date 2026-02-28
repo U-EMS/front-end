@@ -146,10 +146,37 @@ export class RoleService {
   }
 
   /**
+   * Convenience method to check if current user is web manager
+   */
+  isWebManager(): Observable<boolean> {
+    return this.checkRole('WEB_MANAGER').pipe(
+      map(response => response.hasRole)
+    );
+  }
+
+  /**
    * Convenience method to check if current user can manage committees (admin, activity director, or committee head)
    */
   canManageCommittees(): Observable<boolean> {
     return this.checkAnyRole(['ADMIN', 'ACTIVITY_DIRECTOR', 'COMMITTEE_HEAD']).pipe(
+      map(response => response.hasAnyRole)
+    );
+  }
+
+  /**
+   * Check if current user can disable polls (activity president or web manager)
+   */
+  canDisablePoll(): Observable<boolean> {
+    return this.checkAnyRole(['ACTIVITY_PRESIDENT', 'WEB_MANAGER']).pipe(
+      map(response => response.hasAnyRole)
+    );
+  }
+
+  /**
+   * Check if current user can delete polls (activity president or web manager)
+   */
+  canDeletePoll(): Observable<boolean> {
+    return this.checkAnyRole(['ACTIVITY_PRESIDENT', 'WEB_MANAGER']).pipe(
       map(response => response.hasAnyRole)
     );
   }
