@@ -1,5 +1,36 @@
 <app-header></app-header>
 
+<style>
+  /* Custom dropdown styling with border radius */
+  .styled-dropdown {
+    padding: 8px 12px;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.2s;
+  }
+  
+  .styled-dropdown:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+  
+  .styled-dropdown option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 2px 0;
+    background-color: white;
+  }
+  
+  .styled-dropdown option:hover,
+  .styled-dropdown option:checked {
+    background-color: #f3f4f6;
+    color: #6366f1;
+  }
+</style>
 
 <div class="p-8 max-w-7xl mx-auto">
   <!-- Title Section -->
@@ -9,88 +40,9 @@
   </div>
 
   <!-- Header with Filters and Search -->
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10 text-nowrap">
-    <div class="flex flex-wrap items-center gap-3">
-      <!-- All Activities Button -->
-      <button 
-        (click)="onCategoryChange('all')"
-        [class]="selectedCategory === 'all' ? 'px-6 py-2 bg-violet-600 text-white rounded-xl font-medium shadow-md transition-all' : 'px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all'"
-      >
-        All Activities
-      </button>
-
-      <!-- Technology Filter -->
-      <button 
-        (click)="onCategoryChange('technology')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'technology'"
-      >
-        Technology
-      </button>
-
-      <!-- Arts Filter -->
-      <button 
-        (click)="onCategoryChange('arts')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'arts'"
-      >
-        Arts
-      </button>
-
-      <!-- Sports Filter -->
-      <button 
-        (click)="onCategoryChange('sports')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'sports'"
-      >
-        Sports
-      </button>
-
-      <!-- Academic Filter -->
-      <button 
-        (click)="onCategoryChange('academic')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'academic'"
-      >
-        Academic
-      </button>
-
-      <!-- Social Filter -->
-      <button 
-        (click)="onCategoryChange('social')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'social'"
-      >
-        Social
-      </button>
-
-      <!-- Cultural Filter -->
-      <button 
-        (click)="onCategoryChange('cultural')"
-        class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-all"
-        [class.bg-violet-50]="selectedCategory === 'cultural'"
-      >
-        Cultural
-      </button>
-      
-      <!-- Admin Controls -->
-      <div class="flex items-center gap-2 ml-2" *ngIf="isSuperAdmin()">
-        <button (click)="openCreateDialog()" class="p-2 bg-violet-100 text-violet-600 rounded-lg hover:bg-violet-200 transition-colors" title="Add Activity">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </button>
-        <select [(ngModel)]="enabledFilter" (change)="onEnabledFilterChange(enabledFilter)" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:border-violet-500">
-          <option value="all">All Status</option>
-          <option value="enabled">Enabled</option>
-          <option value="disabled">Disabled</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Search Bar -->
-    <div class="relative w-full md:w-80">
+  <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10">
+    <!-- Left Side: Search Bar -->
+    <div class="relative w-full lg:w-80">
       <input 
         type="text" 
         [(ngModel)]="searchTerm" 
@@ -104,8 +56,41 @@
         </svg>
       </div>
     </div>
-  </div>
 
+    <!-- Right Side: Categories, Status, and Add Activity -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
+      <!-- Categories Dropdown -->
+      <select [(ngModel)]="selectedCategory" (change)="onCategoryChange(selectedCategory)" class="styled-dropdown">
+        <option value="all">All Categories</option>
+        <option value="technology">Technology</option>
+        <option value="arts">Arts</option>
+        <option value="sports">Sports</option>
+        <option value="academic">Academic</option>
+        <option value="social">Social</option>
+        <option value="cultural">Cultural</option>
+      </select>
+
+      <!-- Status Filter -->
+      @if (isSuperAdmin()) {
+        <select [(ngModel)]="enabledFilter" (change)="onEnabledFilterChange(enabledFilter)" class="styled-dropdown">
+          <option value="all">All Status</option>
+          <option value="enabled">Enabled</option>
+          <option value="disabled">Disabled</option>
+        </select>
+      }
+      
+      <!-- Add Activity Button -->
+      @if (isSuperAdmin()) {
+        <button (click)="openCreateDialog()" class="px-4 py-2 bg-violet-600 text-white rounded-xl font-medium text-sm hover:bg-violet-700 transition-colors flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Add Activity
+        </button>
+      }
+    </div>
+  </div>
 
   <!-- Loading State -->
   @if (loading) {

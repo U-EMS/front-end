@@ -5,6 +5,19 @@ export interface DashboardStats {
   activePolls: number;
 }
 
+export interface ParticipationPerYearDTO {
+  year: number;
+  totalEventParticipation: number;
+  totalPollParticipation: number;
+  totalParticipation: number;
+}
+
+export interface ParticipationData {
+  data: ParticipationPerYearDTO[];
+  totalParticipation: number;
+  growthRate: number;
+}
+
 export interface Activity {
   id: number;
   name: string;

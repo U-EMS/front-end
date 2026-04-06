@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { ApiService } from '../../../core/services/api.service';
-import { DashboardStats, Activity, Event, Poll } from '../../../core/models/dashboard.model';
+import { DashboardStats, Activity, Event, Poll, ParticipationPerYearDTO } from '../../../core/models/dashboard.model';
 
 @Injectable({
   providedIn: 'root'
@@ -40,6 +40,24 @@ export class DashboardService {
       catchError((error: any) => {
         console.error('Error loading upcoming events count:', error);
         throw error;
+      })
+    );
+  }
+
+  getYearlyParticipation(): Observable<ParticipationPerYearDTO[]> {
+    console.log('Calling participation API: /participation/per-year');
+    return this.apiService.get<ParticipationPerYearDTO[]>('/participation/per-year').pipe(
+      catchError((error: any) => {
+        console.error('Error loading yearly participation data:', error);
+        console.error('Error status:', error.status);
+        console.error('Error message:', error.message);
+
+        // Return default data on error so the stats card still shows
+        return of([
+          { year: new Date().getFullYear() - 2, totalEventParticipation: 0, totalPollParticipation: 0, totalParticipation: 0 },
+          { year: new Date().getFullYear() - 1, totalEventParticipation: 0, totalPollParticipation: 0, totalParticipation: 0 },
+          { year: new Date().getFullYear(), totalEventParticipation: 0, totalPollParticipation: 0, totalParticipation: 0 }
+        ]);
       })
     );
   }

@@ -94,7 +94,7 @@
     @if (viewMode === 'list') {
       <app-event-list [filter]="selectedFilter" [searchTerm]="searchTerm"></app-event-list>
     } @else {
-      <app-event-calendar [events]="events"></app-event-calendar>
+      <app-event-calendar [events]="events" [filter]="selectedFilter" [searchTerm]="searchTerm"></app-event-calendar>
     }
   </div>
 </div>

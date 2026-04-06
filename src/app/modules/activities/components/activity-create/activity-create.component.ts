@@ -10,6 +10,7 @@ export interface ActivityCreateRequest {
   description: string;
   category: string;
   presidentId: number;
+  webmanagerId?: number;
 }
 
 @Component({
@@ -45,7 +46,8 @@ export class ActivityCreateComponent implements OnInit {
       name: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', [Validators.required, Validators.minLength(10)]],
       category: ['technology', Validators.required],
-      presidentId: [null, Validators.required]
+      presidentId: [null, Validators.required],
+      webmanagerId: [null] // Optional field
     });
   }
 
@@ -81,7 +83,8 @@ export class ActivityCreateComponent implements OnInit {
       name: this.activityForm.value.name,
       description: this.activityForm.value.description,
       category: this.activityForm.value.category,
-      presidentId: this.activityForm.value.presidentId
+      presidentId: this.activityForm.value.presidentId,
+      webmanagerId: this.activityForm.value.webmanagerId || undefined
     };
 
     this.activityService.createActivity(activityData).subscribe({
@@ -114,4 +117,5 @@ export class ActivityCreateComponent implements OnInit {
   get description() { return this.activityForm.get('description'); }
   get category() { return this.activityForm.get('category'); }
   get presidentId() { return this.activityForm.get('presidentId'); }
+  get webmanagerId() { return this.activityForm.get('webmanagerId'); }
 }

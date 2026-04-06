@@ -1,1 +1,81 @@
 /* Poll Results Header Component Styles */
+
+/* Custom Dropdown Styling */
+select {
+  background-image: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+/* Dropdown hover and focus effects */
+select:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px -8px rgba(255, 255, 255, 0.15);
+}
+
+select:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px -8px rgba(255, 255, 255, 0.25), 
+              0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+/* Dropdown option styling */
+select option {
+  background-color: #374151 !important; /* Gray-700 instead of black */
+  color: white !important;
+  padding: 12px 16px !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 8px !important; /* Add border radius */
+  margin: 2px 4px !important; /* Add spacing between options */
+}
+
+select option:hover {
+  background-color: #4b5563 !important; /* Gray-600 on hover */
+}
+
+/* First option styling */
+select option:first-child {
+  margin-top: 8px !important;
+}
+
+/* Last option styling */
+select option:last-child {
+  margin-bottom: 8px !important;
+}
+
+/* Custom arrow animation */
+select:hover + div svg {
+  transform: rotate(180deg);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+select:focus + div svg {
+  transform: rotate(180deg);
+  color: white;
+}
+
+/* Smooth transitions for all interactive elements */
+select,
+select + div svg {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Label styling enhancement */
+label {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Glassmorphism effect for dropdown */
+select {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Subtle glow effect on focus */
+select:focus {
+  box-shadow: 0 8px 25px -8px rgba(255, 255, 255, 0.25), 
+              0 0 0 3px rgba(255, 255, 255, 0.1),
+              0 0 20px rgba(139, 92, 246, 0.1);
+}

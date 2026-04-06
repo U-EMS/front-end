@@ -1,6 +1,6 @@
 <app-header></app-header>
 
-<div class="min-h-screen bg-white p-12">
+<div class="min-h-screen bg-white p-6 md:p-8">
   <!-- Activity Card Header -->
   @if (!loading && !error && activity) {
     <app-activity-card
@@ -17,53 +17,53 @@
 
   <!-- Loading State -->
   @if (loading) {
-    <div class="text-center py-16">
-      <div class="w-16 h-16 border-4 border-gray-200 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
-      <p class="text-gray-600">Loading activity details...</p>
+    <div class="text-center py-10">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-gray-600 text-sm">Loading activity details...</p>
     </div>
   }
 
   <!-- Error State -->
   @if (error) {
-    <div class="bg-red-50 rounded-2xl border-2 border-red-300 text-center py-16">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-red-500 mx-auto mb-4">
+    <div class="bg-red-50 rounded-2xl border border-red-200 text-center py-10">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-red-500 mx-auto mb-3">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="8" x2="12" y2="12"></line>
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
-      <h3 class="text-xl font-semibold text-red-700 mb-2">Unable to Load Activity</h3>
-      <p class="text-red-600">{{ error }}</p>
+      <h3 class="text-lg font-semibold text-red-700 mb-2">Unable to Load Activity</h3>
+      <p class="text-red-600 text-sm">{{ error }}</p>
     </div>
   }
 
   <!-- Activity Details -->
   <div *ngIf="activity$ | async as activity; else loadingOrError" class="animate-fade-in">
     <!-- Main Content -->
-    <div class="grid grid-cols-1 lg:grid-cols-[1fr_460px] gap-12">
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 md:gap-8">
       <!-- Left Content Container -->
-      <div class="flex flex-col gap-10">
+      <div class="flex flex-col gap-6">
         <!-- Description Card -->
-        <div class="bg-white rounded-2xl p-12 shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100">
-          <div class="flex justify-between items-center mb-6">
-            <h2 class="text-3xl font-semibold text-gray-900">About this Activity</h2>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div class="flex justify-between items-center mb-5">
+            <h2 class="text-2xl font-bold text-gray-900">About this Activity</h2>
           </div>
           
           <!-- Vision Section -->
-          <div class="mb-8">
-            <h3 class="text-2xl font-medium text-gray-900 mb-4">Vision</h3>
-            <p class="text-gray-600 leading-relaxed text-lg">{{ activity?.vision || 'No vision statement available.' }}</p>
+          <div class="mb-5">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Vision</h3>
+            <p class="text-gray-600 leading-relaxed text-sm">{{ activity?.vision || 'No vision statement available.' }}</p>
           </div>
           
           <!-- Mission Section -->
-          <div class="mb-8">
-            <h3 class="text-2xl font-medium text-gray-900 mb-4">Mission</h3>
-            <p class="text-gray-600 leading-relaxed text-lg">{{ activity?.mission || 'No mission statement available.' }}</p>
+          <div class="mb-5">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Mission</h3>
+            <p class="text-gray-600 leading-relaxed text-sm">{{ activity?.mission || 'No mission statement available.' }}</p>
           </div>
           
           <!-- Objectives Section -->
           <div>
-            <h3 class="text-2xl font-medium text-gray-900 mb-4">Objectives</h3>
-            <p class="text-gray-600 leading-relaxed text-lg">{{ activity.description || 'No objectives available.' }}</p>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Objectives</h3>
+            <p class="text-gray-600 leading-relaxed text-sm">{{ activity.description || 'No objectives available.' }}</p>
           </div>
         </div>
 
@@ -85,7 +85,7 @@
       </div>
 
       <!-- Right Sidebar -->
-      <div class="flex flex-col gap-10">
+      <div class="flex flex-col gap-6">
         <!-- Activity Structure -->
         <app-activity-structure 
           [activityId]="activity.id" 
@@ -118,20 +118,20 @@
 <!-- Template references -->
 <ng-template #loadingOrError>
   @if (loading) {
-    <div class="text-center py-16">
-      <div class="w-16 h-16 border-4 border-gray-200 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
-      <p class="text-gray-600">Loading activity details...</p>
+    <div class="text-center py-10">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-violet-500 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-gray-600 text-sm">Loading activity details...</p>
     </div>
   }
   @if (error) {
-    <div class="bg-red-50 rounded-2xl border-2 border-red-300 text-center py-16">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-red-500 mx-auto mb-4">
+    <div class="bg-red-50 rounded-2xl border border-red-200 text-center py-10">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-red-500 mx-auto mb-3">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="8" x2="12" y2="12"></line>
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
-      <h3 class="text-xl font-semibold text-red-700 mb-2">Unable to Load Activity</h3>
-      <p class="text-red-600">{{ error }}</p>
+      <h3 class="text-lg font-semibold text-red-700 mb-2">Unable to Load Activity</h3>
+      <p class="text-red-600 text-sm">{{ error }}</p>
     </div>
   }
 </ng-template>

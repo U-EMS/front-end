@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -15,13 +15,16 @@ import { User } from '../../../core/models/user.model';
 export class HeaderComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
   isDropdownOpen = false;
+  isMobileMenuOpen = false;
   private userSubscription: Subscription | null = null;
   profileImageBlobUrls: { [key: number]: string } = {};
+  @ViewChild('mobileMenuElement') mobileMenuElement!: ElementRef;
 
   constructor(
     private authService: AuthService,
     private router: Router,
-    private userService: UserService
+    private userService: UserService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -45,23 +48,104 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
+    // Close mobile menu when dropdown opens
+    if (this.isDropdownOpen) {
+      this.isMobileMenuOpen = false;
+    }
   }
 
   closeDropdown(): void {
     this.isDropdownOpen = false;
   }
 
+  toggleMobileMenu(): void {
+    console.log('=== TOGGLE MOBILE MENU DEBUG ===');
+    console.log('1. Before toggle - isMobileMenuOpen:', this.isMobileMenuOpen);
+
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+
+    console.log('2. After toggle - isMobileMenuOpen:', this.isMobileMenuOpen);
+    console.log('3. Mobile menu element exists:', !!this.mobileMenuElement);
+
+    // Direct DOM manipulation
+    if (this.mobileMenuElement) {
+      const element = this.mobileMenuElement.nativeElement;
+      console.log('4. Element found, current display:', getComputedStyle(element).display);
+
+      if (this.isMobileMenuOpen) {
+        element.style.display = 'flex';
+        console.log('5. Setting display to flex');
+        console.log('6. Mobile menu should be visible now');
+      } else {
+        element.style.display = 'none';
+        console.log('5. Setting display to none');
+      }
+    } else {
+      console.log('4. ERROR: Mobile menu element not found!');
+    }
+
+    // Force Angular change detection
+    this.cdr.detectChanges();
+    console.log('7. Change detection forced');
+
+    // Close dropdown when mobile menu opens
+    if (this.isMobileMenuOpen) {
+      this.isDropdownOpen = false;
+    }
+
+    console.log('=== END DEBUG ===');
+  }
+
+  closeMobileMenu(): void {
+    console.log('Closing mobile menu');
+    this.isMobileMenuOpen = false;
+
+    // Update DOM display
+    if (this.mobileMenuElement) {
+      const element = this.mobileMenuElement.nativeElement;
+      element.style.display = 'none';
+      console.log('Mobile menu hidden via DOM manipulation');
+    }
+
+    // Force Angular change detection
+    this.cdr.detectChanges();
+  }
+
+  testMobileMenu(): void {
+    console.log('Test button clicked - mobile menu state:', this.isMobileMenuOpen);
+    console.log('Mobile menu should be visible:', this.isMobileMenuOpen);
+    this.toggleMobileMenu();
+
+    // Check if the mobile menu element exists
+    setTimeout(() => {
+      const mobileMenu = document.querySelector('.fixed.inset-0');
+      console.log('Mobile menu element found:', !!mobileMenu);
+      if (mobileMenu) {
+        console.log('Mobile menu classes:', mobileMenu.className);
+        console.log('Mobile menu display:', getComputedStyle(mobileMenu).display);
+      }
+    }, 100);
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
     const target = event.target as HTMLElement;
     const clickedInside = target.closest('.user-section');
+    const clickedMobileMenu = target.closest('.fixed.inset-0');
 
     if (this.isDropdownOpen && !clickedInside) {
       this.closeDropdown();
     }
+
+    if (this.isMobileMenuOpen && !clickedMobileMenu) {
+      this.closeMobileMenu();
+    }
   }
 
   logout(): void {
+    this.closeMobileMenu(); // Close mobile menu first
+    this.closeDropdown(); // Also close dropdown if open
+
     this.authService.logout().subscribe({
       error: (error) => {
         console.error('Logout error:', error);
@@ -72,7 +156,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   navigateToProfile(): void {
     console.log('Navigating to profile...');
-    this.closeDropdown();
+    this.closeMobileMenu(); // Close mobile menu first
+    this.closeDropdown(); // Also close dropdown if open
+
     this.router.navigate(['/profile']).then(
       (success) => {
         console.log('Navigation successful:', success);
@@ -83,16 +169,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
     );
   }
 
-  onStudentsClick(): void {
-    console.log('Students tab clicked');
-  }
-
   logEventsClick(): void {
     console.log('Events tab clicked');
   }
 
   navigateToStudents(): void {
     console.log('Navigating to students...');
+    this.closeMobileMenu(); // Close mobile menu first
+    this.closeDropdown(); // Also close dropdown if open
+
     this.router.navigate(['/students']).then(
       (success) => {
         console.log('Navigation to students successful:', success);
@@ -105,8 +190,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   navigateToSettings(): void {
+    this.closeMobileMenu(); // Close mobile menu first
+    this.closeDropdown(); // Also close dropdown if open
     this.router.navigate(['/admin/settings']);
-    this.closeDropdown();
   }
 
   getInitials(): string {

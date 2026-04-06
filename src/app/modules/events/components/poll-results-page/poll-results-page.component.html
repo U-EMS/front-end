@@ -2,7 +2,9 @@
   <!-- Header Component -->
   <app-poll-results-header 
     [eventTitle]="eventTitle" 
-    (backClicked)="goBack()">
+    [selectedFilter]="selectedFilter"
+    (backClicked)="goBack()"
+    (filterChanged)="onFilterChange($event)">
   </app-poll-results-header>
 
   <!-- Content -->
@@ -32,13 +34,13 @@
     @if (!loading && !error) {
       <!-- Statistics Cards Component -->
       <app-poll-statistics-cards 
-        [totalPolls]="polls.length"
+        [totalPolls]="filteredPolls.length"
         [totalVotes]="getTotalVotes()"
         [activePollsCount]="getActivePollsCount()">
       </app-poll-statistics-cards>
 
       <!-- No Polls State Component -->
-      @if (polls.length === 0) {
+      @if (filteredPolls.length === 0) {
         <app-no-polls-state></app-no-polls-state>
       }
 

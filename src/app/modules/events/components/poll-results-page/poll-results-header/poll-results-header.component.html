@@ -1,7 +1,7 @@
 <!-- Header -->
 <div class="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
   <div class="max-w-7xl mx-auto px-8 py-3">
-    <div class="flex items-center gap-4">
+    <div class="flex items-center justify-between">
       <button 
         (click)="onBackClick()"
         class="flex items-center gap-2 text-white/80 hover:text-white transition-colors"
@@ -11,6 +11,28 @@
         </svg>
         Back to Event
       </button>
+
+      <!-- Filter Controls -->
+      <div class="flex items-center gap-3">
+        <label class="text-white/95 text-sm font-semibold tracking-wide">Filter:</label>
+        <div class="relative">
+          <select 
+            [value]="selectedFilter" 
+            (change)="onFilterChange($any($event.target).value)"
+            class="appearance-none bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-xl px-4 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/40 transition-all duration-300 cursor-pointer hover:bg-white/15 shadow-lg"
+          >
+            <option value="all" class="bg-gray-900 text-white font-medium">📊 All Polls</option>
+            <option value="active" class="bg-gray-900 text-white font-medium">✅ Active</option>
+            <option value="disabled" class="bg-gray-900 text-white font-medium">⏸️ Disabled</option>
+          </select>
+          <!-- Custom Dropdown Arrow -->
+          <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <svg class="w-4 h-4 text-white/70 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
     </div>
     
     <div class="text-center">

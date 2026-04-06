@@ -155,11 +155,19 @@ export class CreateCommitteeDialogComponent implements OnInit {
     this.showStudentDropdown = false;
   }
 
+  toggleStudentDropdown(): void {
+    this.showStudentDropdown = !this.showStudentDropdown;
+  }
+
   selectDirector(director: any): void {
     this.selectedDirector = director;
     this.formData.directorId = director.directorId;
     this.directorSearchTerm = `${director.directorFullName} (${director.directorEmail})`;
     this.showDirectorDropdown = false;
+  }
+
+  toggleDirectorDropdown(): void {
+    this.showDirectorDropdown = !this.showDirectorDropdown;
   }
 
   private resetForm(): void {
@@ -170,5 +178,11 @@ export class CreateCommitteeDialogComponent implements OnInit {
       directorId: null
     };
     this.nameError = ''; // Clear error message
+    this.selectedStudent = null;
+    this.selectedDirector = null;
+    this.studentSearchTerm = '';
+    this.directorSearchTerm = '';
+    this.showStudentDropdown = false;
+    this.showDirectorDropdown = false;
   }
 }

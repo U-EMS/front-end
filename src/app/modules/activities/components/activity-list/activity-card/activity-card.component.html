@@ -1,47 +1,33 @@
 @if (headerMode) {
   <!-- Header Mode - High Fidelity Design -->
   <div 
-    class="relative w-full rounded-[2.5rem] p-10 flex items-center gap-10 shadow-lg text-white mb-8 overflow-hidden"
+    class="relative w-full rounded-[2rem] p-8 flex items-center gap-6 shadow-md text-white mb-6 overflow-hidden"
     [style.background-color]="getCategoryColor(activity?.category || '')"
   >
     <!-- Icon Placeholder (Glassy Square) -->
-    <div class="w-32 h-32 bg-white/20 backdrop-blur-md rounded-3xl flex-shrink-0 flex items-center justify-center border border-white/30">
+    <div class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-2xl flex-shrink-0 flex items-center justify-center border border-white/30">
       <!-- You could add an icon here if needed, but the image shows a square -->
     </div>
 
     <!-- Content Row -->
     <div class="flex-1">
-      <h1 class="text-5xl font-extrabold mb-4 tracking-tight">{{ activity?.name }}</h1>
-      <p class="text-xl opacity-90 mb-8 max-w-2xl leading-relaxed">
+      <h1 class="text-3xl font-extrabold mb-2 tracking-tight">{{ activity?.name }}</h1>
+      <p class="text-base opacity-90 mb-4 max-w-2xl leading-relaxed line-clamp-2">
         {{ activity?.description || 'Fostering innovation and technical excellence through coding competitions and workshops.' }}
       </p>
 
       <!-- Stats and Category Badge -->
-      <div class="flex items-center gap-10">
-        <div class="flex items-center gap-8 text-lg font-medium">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-4 text-sm font-medium">
           <span>{{ memberCount || 0 }} Members</span>
           <span>{{ activitiesCount }} Events</span>
         </div>
         
         <!-- Glassy Category Badge -->
-        <div class="px-6 py-2 bg-white/20 backdrop-blur-md rounded-full border border-white/30 text-base font-bold uppercase tracking-wider">
+        <div class="px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full border border-white/30 text-xs font-bold uppercase tracking-wider">
           {{ activity?.category || 'General' }}
         </div>
       </div>
-    </div>
-
-    <!-- Admin Controls Overlay (Absolute) -->
-    <div class="absolute top-8 right-8 flex gap-3">
-      <button 
-        class="bg-white/20 hover:bg-white/30 border border-white/30 rounded-xl p-3 cursor-pointer transition-all duration-200 backdrop-blur-md flex items-center justify-center text-white" 
-        (click)="onTreeClick($event)"
-        title="View Organization Structure"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M3 3v18h18"></path>
-          <path d="M7 16l4-8 4 6 4-4"></path>
-        </svg>
-      </button>
     </div>
   </div>
 } @else {

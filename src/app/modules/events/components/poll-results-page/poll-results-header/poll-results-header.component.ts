@@ -10,9 +10,15 @@ import { CommonModule } from '@angular/common';
 })
 export class PollResultsHeaderComponent {
   @Input() eventTitle: string = '';
+  @Input() selectedFilter: 'all' | 'active' | 'disabled' = 'all';
   @Output() backClicked = new EventEmitter<void>();
+  @Output() filterChanged = new EventEmitter<'all' | 'active' | 'disabled'>();
 
   onBackClick(): void {
     this.backClicked.emit();
+  }
+
+  onFilterChange(filter: 'all' | 'active' | 'disabled'): void {
+    this.filterChanged.emit(filter);
   }
 }

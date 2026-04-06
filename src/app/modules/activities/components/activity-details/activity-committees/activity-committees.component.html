@@ -1,32 +1,32 @@
 
-<div class="mt-12">
+<div class="mt-8">
   <!-- Loading State -->
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-12 text-gray-600">
-      <div class="w-12 h-12 border-4 border-gray-100 border-t-violet-500 rounded-full animate-spin mb-4"></div>
+    <div class="flex flex-col items-center justify-center py-10 text-gray-600">
+      <div class="w-10 h-10 border-4 border-gray-100 border-t-violet-500 rounded-full animate-spin mb-4"></div>
       <p class="text-sm font-medium">Loading committees...</p>
     </div>
   }
 
   <!-- Error State -->
   @if (error) {
-    <div class="p-8 bg-red-50 rounded-2xl border border-red-100 text-center">
-      <p class="text-red-600 font-medium">{{ error }}</p>
+    <div class="p-6 bg-red-50 rounded-2xl border border-red-100 text-center">
+      <p class="text-red-600 text-sm font-medium">{{ error }}</p>
     </div>
   }
 
   <!-- Committees Section in a Container -->
   @if (!loading && !error) {
-    <div class="bg-white rounded-[2rem] p-10 border border-gray-100 shadow-sm flex flex-col gap-10">
+    <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-6">
       <!-- Section Header -->
       <div class="flex justify-between items-center">
-        <h2 class="text-3xl font-bold text-gray-900">Committees</h2>
+        <h2 class="text-2xl font-bold text-gray-900">Committees</h2>
         @if (isCurrentUserPresident) {
           <button 
             (click)="openCreateDialog()"
-            class="px-5 py-2.5 bg-violet-600 text-white rounded-xl font-semibold shadow-sm hover:bg-violet-700 transition-all flex items-center gap-2"
+            class="px-4 py-2 bg-violet-600 text-white rounded-xl font-semibold text-sm shadow-sm hover:bg-violet-700 transition-all flex items-center gap-2"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
@@ -39,12 +39,12 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @for (committee of committeesWithMemberCount; track committee.id) {
           <div 
-            class="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 relative cursor-pointer flex flex-col h-full"
+            class="group bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 relative cursor-pointer flex flex-col h-full"
             (click)="onCommitteeClick(committee)"
           >
             <!-- Top Row: Name and Count -->
-            <div class="flex justify-between items-start gap-4 mb-4">
-              <h3 class="text-lg font-bold text-gray-900 group-hover:text-violet-600 transition-colors leading-tight">
+            <div class="flex justify-between items-start gap-3 mb-3">
+              <h3 class="text-base font-bold text-gray-900 group-hover:text-violet-600 transition-colors leading-tight">
                 {{ committee.name }}
               </h3>
               <span 
@@ -57,7 +57,7 @@
             </div>
 
             <!-- Description -->
-            <p class="text-gray-500 text-xs leading-relaxed mb-6 line-clamp-2">
+            <p class="text-gray-500 text-xs leading-relaxed mb-4 line-clamp-2">
               {{ committee.description || 'Contributing to organizational success and the smooth execution of operations.' }}
             </p>
 
@@ -117,9 +117,9 @@
 
   <!-- Empty State -->
   @if (!loading && !error && committeesWithMemberCount.length === 0) {
-    <div class="text-center py-16 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 text-gray-600">
-      <div class="text-5xl mb-4 opacity-50">📋</div>
-      <p class="text-base font-medium">No committees found for this activity.</p>
+    <div class="text-center py-10 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 text-gray-600">
+      <div class="text-4xl mb-3 opacity-50">📋</div>
+      <p class="text-sm font-medium">No committees found for this activity.</p>
     </div>
   }
 

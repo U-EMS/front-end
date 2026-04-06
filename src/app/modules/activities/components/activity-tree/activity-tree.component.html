@@ -181,36 +181,36 @@
     <!-- Node Card -->
     <div class="relative group cursor-pointer" (click)="toggleNode(node)">
       <!-- Card - Responsive width -->
-      <div class="w-56 lg:w-64 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 border-2 overflow-hidden flex flex-col h-full"
+      <div class="w-44 lg:w-48 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 border-2 overflow-hidden flex flex-col h-full"
            [class]="getRoleStyles(node.role)">
         
         <!-- Committee Header -->
         @if (node.role === 'Committee') {
-          <div class="bg-violet-600 px-4 py-3 pb-4">
-            <h3 class="text-white font-bold text-center text-sm lg:text-base break-words">{{ node.name }}</h3>
+          <div class="bg-violet-600 px-3 py-2 pb-3">
+            <h3 class="text-white font-bold text-center text-xs lg:text-sm break-words">{{ node.name }}</h3>
           </div>
           
-          <div class="p-4 flex flex-col items-center -mt-6">
+          <div class="p-3 flex flex-col items-center -mt-5">
             <div class="relative mb-2">
               @if (node.userId) {
                 <img [src]="getProfileImageUrl(node.userId, node?.avatar)" 
                      [alt]="node.headName || node.name" 
-                     class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md"
+                     class="w-12 h-12 rounded-full object-cover border-[3px] border-white shadow-md"
                      (error)="onImageError($event)">
               } @else {
-                <div class="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl border-4 border-white shadow-md"
+                <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg border-[3px] border-white shadow-md"
                      [style.background]="getAvatarColor(node.headName || node.name)">
                   {{ getInitials(node.headName || node.name) }}
                 </div>
               }
-              <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-sm border-2 border-white shadow-md"
+              <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] border-2 border-white shadow-md"
                    [style.background]="getRoleColor(node.role)">
                 {{ getRoleIcon(node.role) }}
               </div>
             </div>
             
-            <h3 class="font-bold text-gray-900 text-sm lg:text-base text-center truncate w-full mb-1">{{ node.headName || 'No Head' }}</h3>
-            <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-violet-50 text-violet-700 border border-violet-100">
+            <h3 class="font-bold text-gray-900 text-xs lg:text-sm text-center truncate w-full mb-1">{{ node.headName || 'No Head' }}</h3>
+            <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-semibold uppercase tracking-wider bg-violet-50 text-violet-700 border border-violet-100">
               Committee
             </span>
 
@@ -235,24 +235,24 @@
           </div>
         } @else {
           <!-- Non-Committee Nodes (President, Directors, etc.) -->
-          <div class="p-4">
+          <div class="p-3">
             <div class="flex items-center space-x-3">
               <!-- Avatar -->
               <div class="relative flex-shrink-0">
                 @if (node.userId) {
                   <img [src]="getProfileImageUrl(node.userId, node?.avatar)" 
                        [alt]="node.name" 
-                       class="w-12 h-12 lg:w-14 lg:h-14 rounded-full object-cover border-3 border-white shadow-md"
+                       class="w-10 h-10 lg:w-12 lg:h-12 rounded-full object-cover border-2 border-white shadow-md"
                        (error)="onImageError($event)">
                 } @else {
-                  <div class="w-12 h-12 lg:w-14 lg:h-14 rounded-full flex items-center justify-center text-white font-bold text-lg border-3 border-white shadow-md"
+                  <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center text-white font-bold text-sm lg:text-base border-2 border-white shadow-md"
                        [style.background]="getAvatarColor(node.name)">
                     {{ getInitials(node.name) }}
                   </div>
                 }
                 
                 <!-- Role Icon -->
-                <div class="absolute -bottom-1 -right-1 w-5 h-5 lg:w-6 lg:h-6 rounded-full flex items-center justify-center text-xs lg:text-sm border-2 border-white shadow-md"
+                <div class="absolute -bottom-1 -right-1 w-4 h-4 lg:w-5 lg:h-5 rounded-full flex items-center justify-center text-[9px] lg:text-[10px] border-[1.5px] border-white shadow-md"
                      [style.background]="getRoleColor(node.role)">
                   {{ getRoleIcon(node.role) }}
                 </div>
@@ -260,8 +260,8 @@
               
               <!-- Info -->
               <div class="flex-1 min-w-0">
-                <h3 class="font-bold text-gray-800 text-xs lg:text-sm truncate">{{ node.name }}</h3>
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] lg:text-xs font-medium mt-1 border"
+                <h3 class="font-bold text-gray-800 text-[11px] lg:text-xs truncate">{{ node.name }}</h3>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] lg:text-[10px] font-medium mt-1 border"
                       [class]="getRoleBadgeClasses(node.role)">
                   {{ node.role }}
                 </span>

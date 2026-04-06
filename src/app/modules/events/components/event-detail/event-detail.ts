@@ -218,10 +218,13 @@ export class EventDetail implements OnInit {
   }
 
   onBannerImageError(errorEvent: any): void {
-    console.log('Banner image failed to load');
-    // Hide broken image by removing the src
+    console.log('Banner image failed to load, falling back to default image.');
     const img = errorEvent.target as HTMLImageElement;
-    img.style.display = 'none';
+    if (!img.src.includes('default-event-banner.svg')) {
+      img.src = '/images/default-event-banner.svg';
+    } else {
+      img.style.display = 'none';
+    }
   }
 
   openBannerViewer(): void {
@@ -239,9 +242,9 @@ export class EventDetail implements OnInit {
     return deadline < now;
   }
 
-  getBannerImageSrc(): string | null {
+  getBannerImageSrc(): string {
     if (!this.event?.id) {
-      return null;
+      return '/images/default-event-banner.svg';
     }
 
     const bannerImage = this.event.bannerImage?.trim();
@@ -255,7 +258,7 @@ export class EventDetail implements OnInit {
       return this.eventService.getBannerImageUrl(this.event.id);
     }
 
-    return this.eventService.getBannerImageUrl(this.event.id);
+    return '/images/default-event-banner.svg';
   }
 
   // Poll-related methods

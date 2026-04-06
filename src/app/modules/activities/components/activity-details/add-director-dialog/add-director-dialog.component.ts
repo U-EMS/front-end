@@ -54,6 +54,7 @@ export class AddDirectorDialogComponent implements OnInit {
   private _activityId: number | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<DirectorRequest>();
+  @Output() saveError = new EventEmitter<string>(); // Add error output for parent component
 
   students: any[] = [];
   activityCommittees: Committee[] = [];
@@ -189,7 +190,7 @@ export class AddDirectorDialogComponent implements OnInit {
         },
         error: (err: any) => {
           console.error('Error assigning director to committee:', err);
-          this.loading = false;
+          this.resetLoading();
 
           // Handle specific conflict error
           if (err.status === 409) {
@@ -206,7 +207,20 @@ export class AddDirectorDialogComponent implements OnInit {
     } else {
       // No committee selected, just save director assignment
       this.save.emit(directorData);
+
+      // Reset loading state after a short delay to allow parent component to handle the save
+      // In case parent doesn't handle errors properly, we'll reset loading state
+      setTimeout(() => {
+        if (this.loading) {
+          this.resetLoading();
+          this.error = 'Failed to add director. Please try again.';
+        }
+      }, 3000); // Reset after 3 seconds if still loading
     }
+  }
+
+  resetLoading(): void {
+    this.loading = false;
   }
 
   filterStudents(): void {

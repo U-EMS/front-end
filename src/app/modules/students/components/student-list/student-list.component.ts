@@ -22,6 +22,7 @@ export class StudentListComponent implements OnInit, OnDestroy {
   error: string | null = null;
   searchTerm: string = '';
   private destroy$ = new Subject<void>();
+  profileImageBlobUrls: { [key: number]: string } = {};
 
   constructor(
     private userService: UserService,
@@ -35,6 +36,10 @@ export class StudentListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    // Cleanup blob URLs
+    Object.values(this.profileImageBlobUrls).forEach(url => {
+      URL.revokeObjectURL(url);
+    });
   }
 
   loadStudents(): void {
@@ -48,6 +53,14 @@ export class StudentListComponent implements OnInit, OnDestroy {
         console.log('Received students data:', students);
         this.allStudents = students;
         this.students = this.filterStudents(students);
+
+        // Load profile images for each student
+        students.forEach(student => {
+          if (student.id) {
+            this.loadProfileImage(student.id);
+          }
+        });
+
         this.loading = false;
       },
       error: (error) => {
@@ -77,5 +90,43 @@ export class StudentListComponent implements OnInit, OnDestroy {
 
   viewStudentProfile(student: User): void {
     this.router.navigate(['/students', student.id]);
+  }
+
+  loadProfileImage(userId: number): void {
+    if (!this.profileImageBlobUrls[userId]) {
+      this.userService.getProfileImageBlobUrl(userId).subscribe({
+        next: (blobUrl) => {
+          this.profileImageBlobUrls[userId] = blobUrl;
+        },
+        error: (error) => {
+          console.error('Error loading profile image:', error);
+          // Keep using default avatar on error
+        }
+      });
+    }
+  }
+
+  getProfileImageUrl(userId: number): string {
+    // First try loaded blob URL
+    if (this.profileImageBlobUrls[userId]) {
+      return this.profileImageBlobUrls[userId];
+    }
+
+    // Then try student's profile image URL
+    const student = this.allStudents.find(s => s.id === userId);
+    if (student?.profileImage) {
+      return student.profileImage;
+    }
+
+    // Finally, use the default avatar
+    return '/images/default-avatar.svg';
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    // If image fails to load, set it to default avatar
+    if (img.src !== '/images/default-avatar.svg') {
+      img.src = '/images/default-avatar.svg';
+    }
   }
 }

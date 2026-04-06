@@ -21,9 +21,11 @@ import { Subscription } from 'rxjs';
 export class PollResultsPageComponent implements OnInit, OnDestroy {
   eventId!: number;
   polls: PollResponseDTO[] = [];
+  filteredPolls: PollResponseDTO[] = [];
   loading: boolean = false;
   error: string | null = null;
   eventTitle: string = '';
+  selectedFilter: 'all' | 'active' | 'disabled' = 'all';
 
   private routeSub!: Subscription;
 
@@ -85,6 +87,8 @@ export class PollResultsPageComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: (polls) => {
         this.polls = polls;
+        this.filteredPolls = polls; // Initialize filtered polls
+        this.applyFilter();
         this.loading = false;
       },
       error: (err) => {
@@ -125,18 +129,38 @@ export class PollResultsPageComponent implements OnInit, OnDestroy {
   }
 
   getTotalVotes(): number {
-    return this.polls.reduce((total, poll) => total + (poll.totalVotes || 0), 0);
+    return this.filteredPolls.reduce((total, poll) => total + (poll.totalVotes || 0), 0);
   }
 
   getActivePollsCount(): number {
-    return this.polls.filter(poll => poll.enabled).length;
+    return this.filteredPolls.filter(poll => poll.enabled).length;
   }
 
   getPollsWithVotes(): PollResponseDTO[] {
-    return this.polls.filter(poll => (poll.totalVotes || 0) > 0);
+    return this.filteredPolls.filter(poll => (poll.totalVotes || 0) > 0);
   }
 
   getPollsWithoutVotes(): PollResponseDTO[] {
-    return this.polls.filter(poll => (poll.totalVotes || 0) === 0);
+    return this.filteredPolls.filter(poll => (poll.totalVotes || 0) === 0);
+  }
+
+  onFilterChange(filter: 'all' | 'active' | 'disabled'): void {
+    this.selectedFilter = filter;
+    this.applyFilter();
+  }
+
+  private applyFilter(): void {
+    switch (this.selectedFilter) {
+      case 'active':
+        this.filteredPolls = this.polls.filter(poll => poll.enabled === true);
+        break;
+      case 'disabled':
+        this.filteredPolls = this.polls.filter(poll => poll.enabled === false);
+        break;
+      case 'all':
+      default:
+        this.filteredPolls = [...this.polls];
+        break;
+    }
   }
 }

@@ -113,6 +113,29 @@
         }
       </div>
 
+      <!-- Webmanager (Optional) -->
+      <div class="mb-6">
+        <label for="webmanagerId" class="block mb-2 font-medium text-gray-700 text-sm">Webmanager (Optional)</label>
+        <select 
+          id="webmanagerId"
+          formControlName="webmanagerId"
+          class="w-full p-3 border border-gray-300 rounded-lg text-sm transition-all duration-200 bg-white focus:outline-none focus:border-violet-500 focus:shadow-[0_0_0_3px_rgba(139,92,246,0.1)]"
+          [disabled]="studentsLoading"
+        >
+          <option value="">
+            {{ studentsLoading ? 'Loading students...' : 'Select a webmanager (optional)' }}
+          </option>
+          @for (student of students; track student.id) {
+            <option [value]="student.id">
+              {{ student.fullName }}
+            </option>
+          }
+        </select>
+        <div class="mt-1 text-xs text-gray-500">
+          <span>Optional: Select a webmanager for this activity</span>
+        </div>
+      </div>
+
       <!-- Form Actions -->
       <div class="flex gap-4 justify-end mt-8 pt-4 border-t border-gray-200">
         <button 

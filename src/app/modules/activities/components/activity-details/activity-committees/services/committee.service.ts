@@ -155,7 +155,7 @@ export class CommitteeService {
   }
 
   getDirectorsByActivity(activityId: number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/committees/directors/activity/${activityId}`, { headers: this.getHeaders() });
+    return this.http.get<any[]>(`${this.apiUrl}/student-activities/${activityId}/directors`, { headers: this.getHeaders() });
   }
 
   assignDirectorToCommittee(committeeId: number, directorId: number): Observable<any> {

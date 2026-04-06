@@ -51,6 +51,7 @@
             [(ngModel)]="studentSearchTerm"
             (input)="filterStudents()"
             (focus)="showStudentDropdown = true"
+            (click)="toggleStudentDropdown()"
             placeholder="Search and select committee head..."
             [value]="selectedStudent?.fullName + ' (' + selectedStudent?.email + ')' || ''"
           />
@@ -82,6 +83,7 @@
               [(ngModel)]="directorSearchTerm"
               (input)="filterDirectors()"
               (focus)="showDirectorDropdown = true"
+              (click)="toggleDirectorDropdown()"
               placeholder="Search and select director..."
               [value]="selectedDirector?.directorFullName + ' (' + selectedDirector?.directorEmail + ')' || ''"
             />

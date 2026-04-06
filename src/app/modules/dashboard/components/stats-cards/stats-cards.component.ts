@@ -1,6 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StatsCardComponent, StatsCard } from '../stats-card/stats-card.component';
+import { ParticipationPerYearDTO } from '../../../../core/models/dashboard.model';
+import { DashboardService } from '../../services/dashboard.service';
+import { catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-stats-cards',
@@ -8,7 +11,7 @@ import { StatsCardComponent, StatsCard } from '../stats-card/stats-card.componen
   imports: [CommonModule, StatsCardComponent],
   templateUrl: './stats-cards.component.html',
 })
-export class StatsCardsComponent {
+export class StatsCardsComponent implements OnInit {
   @Input() studentActivitiesCount: number = 0;
   @Input() dashboardStats: {
     totalEvents: number;
@@ -22,8 +25,27 @@ export class StatsCardsComponent {
       activePolls: 0
     };
 
+  participationData: ParticipationPerYearDTO[] | null = null;
+
+  constructor(private dashboardService: DashboardService) { }
+
+  ngOnInit(): void {
+    this.loadParticipationData();
+  }
+
+  private loadParticipationData(): void {
+    this.dashboardService.getYearlyParticipation().pipe(
+      catchError(error => {
+        console.error('Error loading yearly participation data:', error);
+        return of(null);
+      })
+    ).subscribe(data => {
+      this.participationData = data;
+    });
+  }
+
   get statsCards(): StatsCard[] {
-    return [
+    const baseCards = [
       {
         title: 'Total Student Activities',
         value: this.studentActivitiesCount,
@@ -56,5 +78,25 @@ export class StatsCardsComponent {
         gradientClass: 'bg-gradient-to-br from-pink-500 to-pink-600'
       }
     ];
+
+    // Add participation card if data is available
+    if (this.participationData) {
+      const totalParticipation = this.getTotalParticipation();
+      baseCards.push({
+        title: 'Total Participation Events Per Year',
+        value: totalParticipation,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+               </svg>`,
+        gradientClass: 'bg-gradient-to-br from-green-500 to-green-600'
+      });
+    }
+
+    return baseCards;
+  }
+
+  private getTotalParticipation(): number {
+    if (!this.participationData) return 0;
+    return this.participationData.reduce((sum: number, year: ParticipationPerYearDTO) => sum + year.totalParticipation, 0);
   }
 }

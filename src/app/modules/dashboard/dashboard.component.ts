@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { StatsCardsComponent } from './components/stats-cards/stats-cards.component';
 import { User } from '../../core/models';
-import { DashboardStats, Event } from '../../core/models/dashboard.model';
+import { DashboardStats, Event, ParticipationPerYearDTO } from '../../core/models/dashboard.model';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardService } from './services/dashboard.service';
 import { environments } from '../../../environments/environment';
@@ -31,6 +31,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     upcomingEventsCount: number = 0;
     upcomingEventsList: Event[] = [];
     upcomingEventsLoading: boolean = true; // Separate loading state for upcoming events
+    participationData: ParticipationPerYearDTO[] | null = null;
+    participationLoading: boolean = false;
     loading = true;
     error: string | null = null;
     private destroy$ = new Subject<void>();
@@ -64,7 +66,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.error = null;
 
         // Load all dashboard data in parallel
-
 
         // Load student activities count
         this.dashboardService.getStudentActivitiesCount().pipe(
@@ -111,6 +112,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
             this.upcomingEventsCount = data.upcomingEventCount;
             this.dashboardStats.upcomingEvents = data.upcomingEventCount;
             this.loading = false; // Set loading to false here
+        });
+
+        // Load yearly participation data
+        this.participationLoading = true;
+        this.dashboardService.getYearlyParticipation().pipe(
+            catchError(error => {
+                console.error('Error loading yearly participation data:', error);
+                this.participationLoading = false;
+                return of(null);
+            })
+        ).subscribe(data => {
+            this.participationData = data;
+            this.participationLoading = false;
         });
     }
 
