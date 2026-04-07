@@ -48,6 +48,7 @@ export interface JwtResponse {
   fullName?: string;
   roles?: string[];
   type?: string;
+  enabled?: boolean;
 }
 
 export interface MessageResponse {

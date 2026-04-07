@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-poll-results-page',
   standalone: true,
-  imports: [CommonModule, PollChartComponent, PollResultsHeaderComponent, PollStatisticsCardsComponent, PollResultsListComponent, NoPollsStateComponent],
+  imports: [CommonModule, PollResultsHeaderComponent, PollStatisticsCardsComponent, PollResultsListComponent, NoPollsStateComponent],
   templateUrl: './poll-results-page.component.html',
   styleUrls: ['./poll-results-page.component.css']
 })

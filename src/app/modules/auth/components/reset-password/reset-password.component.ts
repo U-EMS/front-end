@@ -26,9 +26,11 @@ export class ResetPasswordComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    console.log('ResetPasswordComponent initialized');
+
     this.resetPasswordForm = this.formBuilder.group({
       newPassword: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required]
@@ -36,13 +38,29 @@ export class ResetPasswordComponent implements OnInit {
       validator: this.mustMatch('newPassword', 'confirmPassword')
     });
 
-    // Get token from URL parameters
-    this.token = this.route.snapshot.queryParams['token'] || this.route.snapshot.paramMap.get('token') || '';
-    
-    if (this.token) {
+    // Get token from URL parameters (from email links)
+    const queryParams = this.route.snapshot.queryParams;
+    const paramMap = this.route.snapshot.paramMap;
+
+    console.log('Query params:', queryParams);
+    console.log('Param map:', paramMap);
+
+    // Try multiple ways to get the token
+    this.token = queryParams['token'] ||
+      paramMap.get('token') ||
+      queryParams['resetToken'] ||
+      paramMap.get('resetToken') || '';
+
+    console.log('Extracted token:', this.token);
+    console.log('Full URL:', window.location.href);
+
+    if (this.token && this.token.length > 10) {
+      console.log('Valid token found, proceeding with reset');
       this.validateToken();
     } else {
-      this.error = 'Invalid reset link. Please request a new password reset.';
+      console.error('No valid token found in URL');
+      console.log('Available params:', Object.keys(queryParams));
+      this.error = 'Invalid reset link. Please request a new password reset or use the Account Activation flow.';
     }
   }
 
@@ -92,7 +110,7 @@ export class ResetPasswordComponent implements OnInit {
 
     this.loading = true;
 
-    this.authService.resetPassword(this.token, this.f['newPassword'].value).subscribe({
+    this.authService.resetPassword(this.token, this.f['newPassword'].value, this.f['confirmPassword'].value).subscribe({
       next: () => {
         this.success = 'Password reset successfully! Redirecting to login...';
         this.loading = false;

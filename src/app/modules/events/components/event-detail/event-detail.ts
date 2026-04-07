@@ -16,7 +16,7 @@ import { EventPollsComponent } from './event-polls/event-polls.component';
 @Component({
   selector: 'app-event-detail',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterModule, HeaderComponent, EventPollsComponent, EventHeaderComponent, EventMetadataComponent, EventActionsComponent, EventBannerViewerComponent],
+  imports: [CommonModule, RouterModule, HeaderComponent, EventPollsComponent, EventHeaderComponent, EventBannerViewerComponent],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.css',
 })

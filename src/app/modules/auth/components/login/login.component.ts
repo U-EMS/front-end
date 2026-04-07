@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoginRequest } from '../../../../core/models/auth-request.model';
+import { User } from '../../../../core/models/user.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SecureLoggerService } from '../../../../core/services/secure-logger.service';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -54,6 +55,36 @@ export class LoginComponent implements OnInit {
         this.secureLogger.log('Login successful', response);
         this.loading = false;
 
+        // Check if user is disabled
+        let userData: User | null = null;
+
+        if (response.user) {
+          userData = response.user;
+        } else if (response.id && response.email && response.fullName) {
+          userData = {
+            id: response.id,
+            fullName: response.fullName,
+            email: response.email,
+            passwordHash: '',
+            grade: '',
+            phoneNumber: '',
+            nationalNumber: '',
+            dateOfBirth: new Date(),
+            collageId: '',
+            roles: response.roles || [],
+            enabled: response.enabled !== false // Default to true if not specified
+          };
+        }
+
+        if (userData && userData.enabled === false) {
+          // User is disabled, redirect to disabled user flow
+          this.secureLogger.log('User is disabled, redirecting to activation flow');
+          this.router.navigate(['/auth/disabled-user-flow'], {
+            queryParams: { email: userData.email }
+          });
+          return;
+        }
+
         // Add a small delay to ensure tokens are stored
         setTimeout(() => {
           // Verify user is logged in before navigation
@@ -78,7 +109,16 @@ export class LoginComponent implements OnInit {
       },
       error: (error) => {
         this.secureLogger.error('Login failed', error);
-        this.error = error.error?.message || 'Login failed. Please try again.';
+
+        // Check if it's a backend/database error
+        if (error.status === 400 && error.error?.message?.includes('EntityManager')) {
+          this.error = 'Server is experiencing technical difficulties. If your account is disabled, use "Account Activation" link below.';
+        } else if (error.status === 400 && error.error?.message?.includes('disabled')) {
+          // If backend explicitly says user is disabled
+          this.error = 'Your account is disabled. Please use the "Account Activation" link below to reactivate.';
+        } else {
+          this.error = error.error?.message || 'Login failed. Please try again.';
+        }
         this.loading = false;
       }
     });

@@ -128,10 +128,11 @@ export class AuthService {
     return this.apiService.post('/auth/forgot-password', request);
   }
 
-  resetPassword(token: string, newPassword: string): Observable<any> {
+  resetPassword(token: string, newPassword: string, confirmPassword: string): Observable<any> {
     return this.apiService.post('/auth/reset-password', {
       token: token,
-      newPassword: newPassword
+      newPassword: newPassword,
+      confirmPassword: confirmPassword
     });
   }
 

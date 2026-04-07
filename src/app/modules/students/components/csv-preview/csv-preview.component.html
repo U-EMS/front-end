@@ -1,0 +1,248 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl shadow-2xl max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-gray-900">CSV Import Preview</h2>
+        <div class="flex items-center gap-4">
+          <!-- Filter Toggle -->
+          <button 
+            (click)="toggleShowOnlySkipped()" 
+            class="px-3 py-1.5 text-sm rounded-lg transition-colors"
+            [class.bg-orange-100]="showOnlySkipped"
+            [class.text-orange-700]="showOnlySkipped"
+            [class.bg-gray-100]="!showOnlySkipped"
+            [class.text-gray-700]="!showOnlySkipped"
+          >
+            @if (showOnlySkipped) {
+              Show All Rows
+            } @else {
+              Show Skipped Only ({{ invalidRows }})
+            }
+          </button>
+          
+          <!-- Select All Checkbox -->
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input 
+              type="checkbox" 
+              [checked]="areAllVisibleRowsSelected()"
+              (change)="toggleSelectAll()"
+              class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+            >
+            <span class="text-sm text-gray-700">Select All</span>
+          </label>
+          
+          <button (click)="onClose()" class="text-gray-400 hover:text-gray-600">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="mt-2 text-sm text-gray-600">
+        <span class="font-medium">{{ getVisibleRows().length }}</span> rows shown
+        @if (getSelectedCount() > 0) {
+          <span class="text-blue-600 ml-2">• <span class="font-medium">{{ getSelectedCount() }}</span> selected</span>
+        }
+        @if (showOnlySkipped) {
+          <span class="text-orange-600 ml-2">• Showing only skipped rows</span>
+        }
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="flex-1 overflow-auto p-6">
+      <div class="min-w-[800px]">
+        <!-- Table Headers -->
+        <div class="grid grid-cols-9 gap-4 pb-3 border-b-2 border-gray-200 font-semibold text-sm text-gray-700">
+          <div class="flex items-center">
+            <input 
+              type="checkbox" 
+              [checked]="areAllVisibleRowsSelected()"
+              (change)="toggleSelectAll()"
+              class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+            >
+          </div>
+          <div>Row</div>
+          <div>Full Name</div>
+          <div>Email</div>
+          <div>College ID</div>
+          <div>Major</div>
+          <div>Grade</div>
+          <div>Phone</div>
+          <div>Actions</div>
+        </div>
+
+        <!-- Table Rows -->
+        <div class="max-h-[400px] overflow-y-auto">
+          @for (row of getVisibleRows(); track row) {
+            <div class="grid grid-cols-9 gap-4 py-3 border-b border-gray-100 items-center text-sm
+                  {{ row.valid ? 'hover:bg-gray-50' : 'bg-red-50 border-red-200' }}">
+              <!-- Checkbox -->
+              <div class="flex items-center">
+                <input 
+                  type="checkbox" 
+                  [checked]="isRowSelected(row.rowNumber)"
+                  (change)="toggleRowSelection(row.rowNumber)"
+                  class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  [disabled]="!row.valid && !showOnlySkipped"
+                >
+              </div>
+              <div class="text-gray-500">{{ row.rowNumber }}</div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.fullName" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    [class.border-red-300]="!row.valid"
+                    placeholder="Full Name"
+                  >
+                } @else {
+                  <span [class.text-red-600]="!row.valid">{{ row.data.fullName || '(empty)' }}</span>
+                }
+              </div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.email" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    [class.border-red-300]="!row.valid"
+                    placeholder="Email"
+                  >
+                } @else {
+                  <span [class.text-red-600]="!row.valid">{{ row.data.email || '(empty)' }}</span>
+                }
+              </div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.collageId" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    [class.border-red-300]="!row.valid"
+                    placeholder="College ID"
+                  >
+                } @else {
+                  <span [class.text-red-600]="!row.valid">{{ row.data.collageId || '(empty)' }}</span>
+                }
+              </div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.major" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    placeholder="Major"
+                  >
+                } @else {
+                  <span>{{ row.data.major || '-' }}</span>
+                }
+              </div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.grade" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    placeholder="Grade"
+                  >
+                } @else {
+                  <span>{{ row.data.grade || '-' }}</span>
+                }
+              </div>
+              <div>
+                @if (row.editing) {
+                  <input 
+                    [(ngModel)]="row.data.phoneNumber" 
+                    class="w-full px-2 py-1 border rounded text-sm"
+                    placeholder="Phone"
+                  >
+                } @else {
+                  <span>{{ row.data.phoneNumber || '-' }}</span>
+                }
+              </div>
+              <div class="flex gap-2">
+                @if (row.editing) {
+                  <button 
+                    (click)="saveRow(row)" 
+                    class="px-2 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
+                  >
+                    Save
+                  </button>
+                  <button 
+                    (click)="cancelEdit(row)" 
+                    class="px-2 py-1 bg-gray-500 text-white rounded text-xs hover:bg-gray-600"
+                  >
+                    Cancel
+                  </button>
+                } @else {
+                  <button 
+                    (click)="editRow(row)" 
+                    class="px-2 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600"
+                    [disabled]="row.valid && !showOnlySkipped"
+                  >
+                    Edit
+                  </button>
+                  <button 
+                    (click)="deleteRow(row)" 
+                    class="px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600"
+                  >
+                    Delete
+                  </button>
+                }
+              </div>
+              
+              <!-- Status Badge -->
+              <div class="flex items-center">
+                @if (!row.valid) {
+                  <span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded-full font-medium">
+                    Skipped
+                  </span>
+                } @else if (isRowSelected(row.rowNumber)) {
+                  <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-medium">
+                    Selected
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-6 border-t border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div class="text-sm text-gray-600">
+          @if (getSelectedCount() > 0) {
+            <span class="font-medium text-blue-600">{{ getSelectedCount() }}</span> rows selected for import
+          } @else {
+            <span class="font-medium">{{ validRows }}</span> valid rows ready to import
+          }
+        </div>
+        <div class="flex gap-3">
+          <button 
+            (click)="onClose()" 
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+          >
+            Cancel
+          </button>
+          @if (getSelectedCount() > 0) {
+            <button 
+              (click)="onImport()" 
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Import {{ getSelectedCount() }} Selected Rows
+            </button>
+          } @else {
+            <button 
+              (click)="onImport()" 
+              [disabled]="validRows === 0"
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Import All Valid Rows
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

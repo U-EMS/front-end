@@ -32,6 +32,15 @@ export class AuthGuard implements CanActivate {
     console.log('AuthGuard - Current user:', currentUser);
     console.log('AuthGuard - Current route:', currentRoute);
 
+    // Check if user is disabled
+    if (currentUser && currentUser.enabled === false) {
+      console.log('AuthGuard - User is disabled, redirecting to activation flow');
+      this.router.navigate(['/auth/disabled-user-flow'], {
+        queryParams: { email: currentUser.email }
+      });
+      return false;
+    }
+
     // Check if user is trying to access admin routes
     if (this.adminRoutes.some(route => currentRoute.startsWith(route))) {
       console.log('AuthGuard - Admin route detected');

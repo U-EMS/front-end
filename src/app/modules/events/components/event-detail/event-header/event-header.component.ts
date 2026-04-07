@@ -6,7 +6,7 @@ import { Event } from '../../../../../core/models/event.model';
 @Component({
   selector: 'app-event-header',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './event-header.component.html',
   styleUrls: ['./event-header.component.css']
 })

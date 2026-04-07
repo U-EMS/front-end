@@ -7,6 +7,8 @@ import { RegisterComponent } from './modules/auth/components/register/register.c
 import { VerifyOtpComponent } from './modules/auth/components/verify-otp/verify-otp.component';
 import { ForgotPasswordComponent } from './modules/auth/components/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './modules/auth/components/reset-password/reset-password.component';
+import { DisabledUserFlowComponent } from './modules/auth/components/disabled-user-flow/disabled-user-flow.component';
+import { EmailLinkHandlerComponent } from './modules/auth/components/email-link-handler/email-link-handler.component';
 import { DashboardComponent } from './modules/dashboard/dashboard.component';
 import { ActivityListComponent } from './modules/activities/components/activity-list/activity-list.component';
 import { ActivityDetailsComponent } from './modules/activities/components/activity-details/activity-details.component';
@@ -52,6 +54,16 @@ export const routes: Routes = [
                 path: 'reset-password',
                 component: ResetPasswordComponent,
                 title: 'Reset Password - EMS'
+            },
+            {
+                path: 'email-link-handler',
+                component: EmailLinkHandlerComponent,
+                title: 'Processing Link - EMS'
+            },
+            {
+                path: 'disabled-user-flow',
+                component: DisabledUserFlowComponent,
+                title: 'Account Activation - EMS'
             }
         ]
     },
@@ -126,6 +138,13 @@ export const routes: Routes = [
         component: StudentProfile,
         canActivate: [AuthGuard, NavigationGuard],
         title: 'My Profile - EMS'
+    },
+
+    // Handle backend URL redirects for password reset
+    {
+        path: 'reset-password',
+        component: EmailLinkHandlerComponent,
+        title: 'Reset Password Redirect - EMS'
     },
 
     {
