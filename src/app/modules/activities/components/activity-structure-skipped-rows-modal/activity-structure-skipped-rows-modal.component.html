@@ -1,0 +1,188 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl shadow-2xl max-w-6xl max-h-[80vh] overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-gray-900">Activity Structure Import Skipped Rows</h2>
+        <button (click)="onClose()" class="text-gray-400 hover:text-gray-600">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="mt-2 text-sm text-gray-600">
+        <span class="font-medium text-red-600">{{ skippedRows.length }}</span> rows were skipped during import
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="flex-1 overflow-auto p-6">
+      <div class="min-w-[1000px]">
+        <!-- Table Header -->
+        <div class="grid grid-cols-8 gap-4 pb-3 border-b-2 border-gray-200 font-semibold text-sm text-gray-700">
+          <div class="flex items-center gap-2">
+            <input 
+              type="checkbox" 
+              [checked]="areAllRowsSelected()"
+              (change)="toggleSelectAll()"
+              class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            >
+            <span>Row</span>
+          </div>
+          <div>Committee Name</div>
+          <div>Committee Desc</div>
+          <div>Director ID</div>
+          <div>Director Position</div>
+          <div>Director Job</div>
+          <div>Head ID</div>
+          <div>Member IDs</div>
+          <div>Error Message</div>
+        </div>
+
+        <!-- Table Rows -->
+        <div class="max-h-[400px] overflow-y-auto">
+          @for (row of skippedRows; track row.rowNumber) {
+            <div class="grid grid-cols-8 gap-4 py-3 border-b border-gray-100 text-sm">
+              <!-- Row Selection & Number -->
+              <div class="flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  [checked]="isRowSelected(row.rowNumber)"
+                  (change)="toggleRowSelection(row.rowNumber)"
+                  class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                >
+                <span class="text-gray-500 font-medium">{{ row.rowNumber }}</span>
+              </div>
+
+              <!-- Committee Name -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Name:</label>
+                <input 
+                  type="text" 
+                  [value]="row.committeeName"
+                  (input)="editRow(row, 'committeeName', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Committee name"
+                >
+              </div>
+
+              <!-- Committee Description -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Description:</label>
+                <input 
+                  type="text" 
+                  [value]="row.committeeDescription"
+                  (input)="editRow(row, 'committeeDescription', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Committee description"
+                >
+              </div>
+
+              <!-- Director Collage ID -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Director ID:</label>
+                <input 
+                  type="text" 
+                  [value]="row.directorCollageId"
+                  (input)="editRow(row, 'directorCollageId', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Director ID"
+                >
+              </div>
+
+              <!-- Director Position Name -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Position:</label>
+                <input 
+                  type="text" 
+                  [value]="row.directorPositionName"
+                  (input)="editRow(row, 'directorPositionName', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Director position"
+                >
+              </div>
+
+              <!-- Director Job Description -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Job Desc:</label>
+                <input 
+                  type="text" 
+                  [value]="row.directorJobDescription"
+                  (input)="editRow(row, 'directorJobDescription', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Job description"
+                >
+              </div>
+
+              <!-- Head Collage ID -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Head ID:</label>
+                <input 
+                  type="text" 
+                  [value]="row.headCollageId"
+                  (input)="editRow(row, 'headCollageId', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Head ID"
+                >
+              </div>
+
+              <!-- Member Collage IDs -->
+              <div>
+                <label class="text-gray-500 block mb-1 text-xs">Member IDs:</label>
+                <input 
+                  type="text" 
+                  [value]="row.memberCollageIds || ''"
+                  (input)="editRow(row, 'memberCollageIds', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Member IDs (comma-separated)"
+                >
+              </div>
+
+              <!-- Error Message -->
+              <div class="text-red-600 text-xs font-medium">{{ row.errorMessage }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-6 border-t border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div class="text-sm text-gray-600">
+          @if (getSelectedCount() > 0) {
+            <span class="font-medium text-blue-600">{{ getSelectedCount() }}</span> rows selected for re-import
+          } @else {
+            Select rows to re-import after editing
+          }
+        </div>
+        <div class="flex gap-3">
+          <button 
+            (click)="onClose()" 
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+          >
+            Close
+          </button>
+          <button 
+            (click)="onImportSelected()"
+            [disabled]="selectedRows.size === 0 || importing"
+            class="px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            @if (importing) {
+              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              Re-importing...
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17,8 12,3 7,8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Re-import Selected
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

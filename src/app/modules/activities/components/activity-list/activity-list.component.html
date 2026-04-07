@@ -126,7 +126,8 @@
           (cardClick)="viewActivityDetails(activity.id)"
           (editClick)="editActivity($event.activity, $event.event)"
           (toggleEnabled)="toggleActivityStatus($event.activity, $event.event)"
-          (treeClick)="showActivityTree($event.activity, $event.event)">
+          (treeClick)="showActivityTree($event.activity, $event.event)"
+          (uploadStructureClick)="uploadActivityStructure($event.activity, $event.event)">
         </app-activity-card>
       }
     </div>
@@ -163,4 +164,15 @@
     (close)="closeEditDialog()"
     (save)="saveActivity($event)">
   </app-edit-activity-dialog>
+}
+
+<!-- Activity Structure Upload Dialog -->
+@if (showStructureUploadDialog) {
+  <app-activity-structure-upload 
+    [activityId]="selectedActivity?.id || 0"
+    [activityName]="selectedActivity?.name || ''"
+    (close)="closeStructureUploadDialog()"
+    (structureUploaded)="onStructureUploaded()"
+    (importComplete)="onSkippedRowsImportComplete()">
+  </app-activity-structure-upload>
 }

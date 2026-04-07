@@ -1,0 +1,211 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl shadow-2xl max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-gray-900">Activity Structure Preview</h2>
+        <button (click)="onClose()" class="text-gray-400 hover:text-gray-600">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <input 
+              type="checkbox" 
+              id="selectAll"
+              [checked]="areAllVisibleRowsSelected()"
+              (change)="toggleSelectAll()"
+              class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            >
+            <label for="selectAll" class="text-sm font-medium text-gray-700">Select All</label>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <input 
+              type="checkbox" 
+              id="showSkipped"
+              [checked]="showOnlySkipped"
+              (change)="toggleShowOnlySkipped()"
+              class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            >
+            <label for="showSkipped" class="text-sm font-medium text-gray-700">Show Invalid Only</label>
+          </div>
+        </div>
+
+        <div class="text-sm text-gray-600">
+          Showing {{ getVisibleRows().length }} of {{ csvRows.length }} rows
+          @if (getSelectedCount() > 0) {
+            <span class="ml-2 font-medium text-blue-600">({{ getSelectedCount() }} selected)</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="flex-1 overflow-auto">
+      <div class="min-w-[1200px]">
+        <!-- Table Header -->
+        <div class="grid grid-cols-8 gap-4 p-4 bg-gray-50 border-b border-gray-200 font-semibold text-sm text-gray-700">
+          <div class="flex items-center gap-2">
+            <input 
+              type="checkbox" 
+              [checked]="areAllVisibleRowsSelected()"
+              (change)="toggleSelectAll()"
+              class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            >
+            <span>Row</span>
+          </div>
+          <div>Committee Name</div>
+          <div>Committee Description</div>
+          <div>Director ID</div>
+          <div>Director Position</div>
+          <div>Director Job Desc</div>
+          <div>Head ID</div>
+          <div>Member IDs</div>
+        </div>
+
+        <!-- Table Rows -->
+        <div class="max-h-[400px] overflow-y-auto">
+          @for (row of getVisibleRows(); track row.rowNumber) {
+            <div class="grid grid-cols-8 gap-4 p-4 border-b border-gray-100 text-sm hover:bg-gray-50 transition-colors">
+              <!-- Row Selection & Number -->
+              <div class="flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  [checked]="isRowSelected(row.rowNumber)"
+                  (change)="toggleRowSelection(row.rowNumber)"
+                  class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                >
+                <span class="text-gray-500">{{ row.rowNumber }}</span>
+              </div>
+
+              <!-- Committee Name -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.committeeName"
+                  (input)="editRow(row, 'committeeName', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Committee name"
+                >
+              </div>
+
+              <!-- Committee Description -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.committeeDescription"
+                  (input)="editRow(row, 'committeeDescription', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Committee description"
+                >
+              </div>
+
+              <!-- Director Collage ID -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.directorCollageId"
+                  (input)="editRow(row, 'directorCollageId', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Director ID"
+                >
+              </div>
+
+              <!-- Director Position Name -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.directorPositionName"
+                  (input)="editRow(row, 'directorPositionName', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Director position"
+                >
+              </div>
+
+              <!-- Director Job Description -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.directorJobDescription"
+                  (input)="editRow(row, 'directorJobDescription', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Job description"
+                >
+              </div>
+
+              <!-- Head Collage ID -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.headCollageId"
+                  (input)="editRow(row, 'headCollageId', $event)"
+                  [class]="row.valid ? 'w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none' : 'w-full px-2 py-1 border border-red-300 rounded text-xs focus:border-red-500 focus:outline-none bg-red-50'"
+                  placeholder="Head ID"
+                >
+              </div>
+
+              <!-- Member Collage IDs -->
+              <div>
+                <input 
+                  type="text" 
+                  [value]="row.data.memberCollageIds || ''"
+                  (input)="editRow(row, 'memberCollageIds', $event)"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:border-blue-500 focus:outline-none"
+                  placeholder="Member IDs (comma-separated)"
+                >
+              </div>
+
+              <!-- Status -->
+              <div class="col-span-8 flex justify-end">
+                @if (row.valid) {
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    Valid
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                    Invalid
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-6 border-t border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div class="text-sm text-gray-600">
+          @if (getSelectedCount() > 0) {
+            <span class="font-medium text-blue-600">{{ getSelectedCount() }}</span> rows selected for import
+          } @else {
+            Select rows to import
+          }
+        </div>
+        <div class="flex gap-3">
+          <button 
+            (click)="onClose()" 
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+          >
+            Cancel
+          </button>
+          <button 
+            (click)="onImport()" 
+            [disabled]="getSelectedCount() === 0"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Import {{ getSelectedCount() }} Selected Committees
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

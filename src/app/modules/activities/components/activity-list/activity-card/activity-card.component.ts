@@ -22,6 +22,7 @@ export class ActivityCardComponent {
   @Output() editClick = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
   @Output() toggleEnabled = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
   @Output() treeClick = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
+  @Output() uploadStructureClick = new EventEmitter<{ activity: Activity, event: MouseEvent }>();
 
   constructor(private activityService: ActivityService) { }
 
@@ -70,6 +71,12 @@ export class ActivityCardComponent {
   onTreeClick(event: MouseEvent): void {
     if (this.activity) {
       this.treeClick.emit({ activity: this.activity, event });
+    }
+  }
+
+  onUploadStructureClick(event: MouseEvent): void {
+    if (this.activity) {
+      this.uploadStructureClick.emit({ activity: this.activity, event });
     }
   }
 }

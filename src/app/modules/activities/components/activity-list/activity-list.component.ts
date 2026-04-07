@@ -13,11 +13,12 @@ import { ActivityCreateComponent } from '../activity-create/activity-create.comp
 import { EditActivityDialogComponent } from '../edit-activity-dialog/edit-activity-dialog.component';
 import { ActivityCardComponent } from './activity-card/activity-card.component';
 import { EventService } from '../../../events/services/event.service';
+import { ActivityStructureUploadComponent } from '../activity-structure-upload/activity-structure-upload.component';
 
 @Component({
   selector: 'app-activity-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent, ActivityCardComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent, ActivityCardComponent, ActivityStructureUploadComponent],
   templateUrl: './activity-list.component.html',
 })
 export class ActivityListComponent implements OnInit, OnDestroy {
@@ -30,6 +31,7 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   searchTerm: string = '';
   showCreateDialog: boolean = false;
   showEditDialog: boolean = false;
+  showStructureUploadDialog: boolean = false;
   selectedActivity: Activity | null = null;
   activitiesCount: number = 0;
   enabledFilter: string = 'all'; // 'all', 'enabled', 'disabled'
@@ -367,5 +369,31 @@ export class ActivityListComponent implements OnInit, OnDestroy {
         // Handle error (show toast, etc.)
       }
     });
+  }
+
+  // Upload activity structure - open dialog
+  uploadActivityStructure(activity: Activity, event: MouseEvent): void {
+    event.stopPropagation(); // Prevent card click navigation
+
+    this.selectedActivity = activity;
+    this.showStructureUploadDialog = true;
+  }
+
+  // Close structure upload dialog
+  closeStructureUploadDialog(): void {
+    this.showStructureUploadDialog = false;
+    this.selectedActivity = null;
+  }
+
+  // Handle successful structure upload
+  onStructureUploaded(): void {
+    // Refresh activities to show updated structure
+    this.loadActivities();
+    this.closeStructureUploadDialog();
+  }
+
+  onSkippedRowsImportComplete(): void {
+    // Handle skipped rows import completion if needed
+    console.log('Skipped rows import completed');
   }
 }
