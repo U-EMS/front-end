@@ -1,24 +1,36 @@
 @if (isVisible) {
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000]" (click)="onClose()">
-  <div class="bg-white rounded-lg w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-[0_10px_25px_rgba(0,0,0,0.2)] animate-slide-in" (click)="$event.stopPropagation()">
-    <div class="flex justify-between items-center p-5 border-b border-gray-200">
-      <h2 class="m-0 text-xl font-semibold text-gray-900">Create New Committee</h2>
-      <button class="bg-transparent border-none p-1 rounded cursor-pointer flex items-center justify-center text-gray-600 hover:bg-gray-100 hover:text-gray-700" (click)="onClose()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1000] p-4" (click)="onClose()">
+  <div class="bg-white rounded-2xl w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl transform transition-all duration-300 scale-100 animate-slide-in" (click)="$event.stopPropagation()">
+    <div class="flex justify-between items-center p-6 border-b border-gray-100 bg-gradient-to-r from-green-50 to-blue-50 rounded-t-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="m-0 text-xl font-bold text-gray-900">Create New Committee</h2>
+          <p class="text-sm text-gray-600 mt-1">Build a team to manage your activity</p>
+        </div>
+      </div>
+      <button class="w-10 h-10 bg-white/80 hover:bg-white text-gray-600 hover:text-gray-800 rounded-xl transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg backdrop-blur-sm" (click)="onClose()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
       </button>
     </div>
 
-    <div class="p-6">
-      <div class="mb-5 last:mb-0">
-        <label for="committee-name" class="block mb-2 font-medium text-gray-700 text-sm">Committee Name *</label>
+    <div class="p-8 space-y-6">
+      <div class="space-y-2">
+        <label for="committee-name" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-green-500 rounded"></span>
+          Committee Name *
+        </label>
         <input
           id="committee-name"
           name="committeeName"
           type="text"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+          class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 hover:border-gray-300 placeholder:text-gray-400"
           [class.border-red-500]="nameError"
           [(ngModel)]="formData.name"
           (input)="onNameChange()"
@@ -26,28 +38,40 @@
           required
         />
         @if (nameError) {
-          <p class="mt-2 text-sm text-red-600">{{ nameError }}</p>
+          <div class="mt-2 flex items-center gap-2 text-sm text-red-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            {{ nameError }}
+          </div>
         }
       </div>
 
-      <div class="mb-5 last:mb-0">
-        <label for="committee-description" class="block mb-2 font-medium text-gray-700 text-sm">Description</label>
+      <div class="space-y-2">
+        <label for="committee-description" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-blue-500 rounded"></span>
+          Description
+          <span class="text-xs font-normal text-gray-500">(Optional)</span>
+        </label>
         <textarea
           id="committee-description"
           name="committeeDescription"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400 resize-y min-h-[100px]"
+          class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 hover:border-gray-300 placeholder:text-gray-400 resize-y min-h-[120px]"
           [(ngModel)]="formData.description"
-          placeholder="Enter committee description"
+          placeholder="Describe the committee's purpose and responsibilities..."
           rows="4"
         ></textarea>
       </div>
 
-      <div class="mb-5 last:mb-0">
-        <label for="committee-head" class="block mb-2 font-medium text-gray-700 text-sm">Committee Head *</label>
+      <div class="space-y-2">
+        <label for="committee-head" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-purple-500 rounded"></span>
+          Committee Head *
+        </label>
         <div class="relative">
           <input
             type="text"
-            class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+            class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10 hover:border-gray-300 placeholder:text-gray-400 cursor-pointer"
             [(ngModel)]="studentSearchTerm"
             (input)="filterStudents()"
             (focus)="showStudentDropdown = true"
@@ -55,17 +79,21 @@
             placeholder="Search and select committee head..."
             [value]="selectedStudent?.fullName + ' (' + selectedStudent?.email + ')' || ''"
           />
+          <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
           @if (showStudentDropdown && (studentSearchTerm || filteredStudents.length > 0)) {
-            <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+            <div class="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
               @if (filteredStudents.length === 0) {
-                <div class="p-3 text-gray-500 text-sm">No students found</div>
+                <div class="p-4 text-center text-gray-500 text-sm">No students found</div>
               }
               @for (student of filteredStudents; track student.id) {
                 <div 
-                  class="p-3 hover:bg-gray-100 cursor-pointer text-sm"
+                  class="px-4 py-3 hover:bg-purple-50 cursor-pointer text-sm transition-colors duration-150 border-b border-gray-50 last:border-b-0"
                   (click)="selectStudent(student)"
                 >
-                  {{ student.fullName }} ({{ student.email }})
+                  <div class="font-medium text-gray-900">{{ student.fullName }}</div>
+                  <div class="text-xs text-gray-500">{{ student.email }}</div>
                 </div>
               }
             </div>
@@ -73,13 +101,17 @@
         </div>
       </div>
 
-      <div class="mb-5 last:mb-0">
-        <label for="committee-director" class="block mb-2 font-medium text-gray-700 text-sm">Committee Director</label>
-        <div class="flex gap-2">
+      <div class="space-y-2">
+        <label for="committee-director" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-orange-500 rounded"></span>
+          Committee Director
+          <span class="text-xs font-normal text-gray-500">(Optional)</span>
+        </label>
+        <div class="flex gap-3">
           <div class="relative flex-1">
             <input
               type="text"
-              class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] placeholder:text-gray-400"
+              class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 hover:border-gray-300 placeholder:text-gray-400 cursor-pointer"
               [(ngModel)]="directorSearchTerm"
               (input)="filterDirectors()"
               (focus)="showDirectorDropdown = true"
@@ -87,17 +119,21 @@
               placeholder="Search and select director..."
               [value]="selectedDirector?.directorFullName + ' (' + selectedDirector?.directorEmail + ')' || ''"
             />
+            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
             @if (showDirectorDropdown && (directorSearchTerm || filteredDirectors.length > 0)) {
-              <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+              <div class="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
                 @if (filteredDirectors.length === 0) {
-                  <div class="p-3 text-gray-500 text-sm">No directors found</div>
+                  <div class="p-4 text-center text-gray-500 text-sm">No directors found</div>
                 }
                 @for (director of filteredDirectors; track director.directorId) {
                   <div 
-                    class="p-3 hover:bg-gray-100 cursor-pointer text-sm"
+                    class="px-4 py-3 hover:bg-orange-50 cursor-pointer text-sm transition-colors duration-150 border-b border-gray-50 last:border-b-0"
                     (click)="selectDirector(director)"
                   >
-                    {{ director.directorFullName }} ({{ director.directorEmail }})
+                    <div class="font-medium text-gray-900">{{ director.directorFullName }}</div>
+                    <div class="text-xs text-gray-500">{{ director.directorEmail }}</div>
                   </div>
                 }
               </div>
@@ -105,7 +141,7 @@
           </div>
           <button 
             type="button"
-            class="px-4 py-2.5 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600 transition-colors duration-200 flex items-center gap-2 whitespace-nowrap"
+            class="px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl text-sm font-medium hover:from-green-600 hover:to-green-700 transition-all duration-200 flex items-center gap-2 whitespace-nowrap shadow-md hover:shadow-lg"
             (click)="openAddDirectorDialog()"
             title="Add new director"
           >
@@ -119,10 +155,10 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 p-5 border-t border-gray-200 bg-gray-50">
-      <button class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed" (click)="onClose()">Cancel</button>
+    <div class="flex justify-end gap-4 p-6 border-t border-gray-100 bg-gray-50/50">
+      <button class="px-6 py-3 bg-white text-gray-700 font-medium rounded-xl border border-gray-200 hover:bg-gray-50 transition-all duration-200 hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed" (click)="onClose()">Cancel</button>
       <button 
-        class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed" 
+        class="px-6 py-3 bg-gradient-to-r from-green-500 to-blue-600 text-white font-medium rounded-xl hover:from-green-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none" 
         (click)="onSave()" 
         [disabled]="!formData.name.trim() || !formData.headId || nameError"
       >

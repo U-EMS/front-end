@@ -181,10 +181,10 @@
 
   <!-- Skipped Rows Modal -->
   @if (showSkippedRowsModal) {
-    <app-skipped-rows-modal 
+    <app-student-skipped-rows-modal 
       [skippedRows]="skippedRows"
       (close)="onSkippedRowsModalClose()"
       (import)="onSkippedRowsImport($event)"
-    ></app-skipped-rows-modal>
+    ></app-student-skipped-rows-modal>
   }
 </div>

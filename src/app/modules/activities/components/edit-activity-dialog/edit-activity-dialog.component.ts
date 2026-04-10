@@ -3,6 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Activity } from '../../../../core/models/activity.model';
 
+interface ActivityFormData {
+  name: string;
+  description: string;
+  category: string;
+  vision: string;
+  mission: string;
+}
+
 @Component({
   selector: 'app-edit-activity-dialog',
   standalone: true,
@@ -13,9 +21,9 @@ export class EditActivityDialogComponent {
   @Input() activity: Activity | null = null;
   @Input() isVisible: boolean = false;
   @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<any>();
+  @Output() save = new EventEmitter<ActivityFormData>();
 
-  formData = {
+  formData: ActivityFormData = {
     name: '',
     description: '',
     category: '',

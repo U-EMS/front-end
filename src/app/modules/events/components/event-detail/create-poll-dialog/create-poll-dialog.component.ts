@@ -27,7 +27,7 @@ export class CreatePollDialogComponent {
     description: '',
     eventId: 0,
     tags: [''],
-    options: ['']
+    options: ['', '']
   };
 
   constructor(private pollService: PollService) { }
@@ -51,7 +51,7 @@ export class CreatePollDialogComponent {
   }
 
   removeOption(index: number): void {
-    if (this.pollData.options.length > 1) {
+    if (this.pollData.options.length > 2) {
       this.pollData.options.splice(index, 1);
     }
   }
@@ -64,7 +64,7 @@ export class CreatePollDialogComponent {
     const titleValid = this.pollData.title.trim().length > 0;
     const descriptionValid = this.pollData.description.trim().length > 0;
     const validOptions = this.pollData.options.filter(o => o.trim().length > 0);
-    return !this.loading && !!this.eventId && titleValid && descriptionValid && validOptions.length >= 1;
+    return !this.loading && !!this.eventId && titleValid && descriptionValid && validOptions.length >= 2;
   }
 
   submitPoll(): void {
@@ -119,7 +119,7 @@ export class CreatePollDialogComponent {
       description: '',
       eventId: this.eventId || 0,
       tags: [''],
-      options: ['']
+      options: ['', '']
     };
     this.tagsInput = '';
     this.error = null;

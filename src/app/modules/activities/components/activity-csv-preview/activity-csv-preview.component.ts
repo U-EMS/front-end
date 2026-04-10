@@ -16,6 +16,7 @@ export class ActivityCsvPreviewComponent {
 
   selectedRows: Set<number> = new Set();
   showOnlySkipped = false;
+  importing = false;
 
   constructor() { }
 
@@ -76,7 +77,13 @@ export class ActivityCsvPreviewComponent {
   }
 
   onImport(): void {
+    this.importing = true;
     const selectedRows = this.csvRows.filter(row => this.selectedRows.has(row.rowNumber));
     this.import.emit(selectedRows);
+
+    // Reset loading state after a delay to show the loading animation
+    setTimeout(() => {
+      this.importing = false;
+    }, 1000);
   }
 }

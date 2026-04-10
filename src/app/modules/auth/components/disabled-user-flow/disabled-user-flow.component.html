@@ -1,189 +1,286 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-md w-full space-y-8">
-    <div>
-      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-        Account Activation Required
-      </h2>
-      <p class="mt-2 text-center text-sm text-gray-600">
-        Your account is disabled. Please follow the steps below to reactivate it.
-      </p>
+<div class="min-h-screen flex items-center justify-center relative overflow-hidden p-4">
+  <!-- Background gradient -->
+  <div class="absolute inset-0 bg-gradient-to-br from-purple-600 to-purple-800">
+    <div class="absolute inset-0 bg-[url('https://png.pngtree.com/thumb_back/fw800/background/20231219/pngtree-simple-geometric-fluid-purple-gradient-e-commerce-event-poster-background-image_15520153.png')] bg-cover bg-center bg-no-repeat opacity-70"></div>
+  </div>
+  
+  <!-- Background overlay effects -->
+  <div class="absolute inset-0 z-1">
+    <div class="absolute inset-0 bg-gradient-radial from-white/10 to-transparent"></div>
+  </div>
+  
+  <!-- Glass card -->
+  <div class="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-6 w-full max-w-lg shadow-2xl relative z-10 animate-slide-up">
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-white mb-2 drop-shadow-lg">Account Reactivation</h2>
+      <p class="text-white/80 text-sm">Your account is disabled. Follow the steps below to reactivate it.</p>
     </div>
 
     <!-- Progress Indicator -->
-    <div class="flex justify-between items-center mb-8">
-      <div class="flex items-center">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
-             [ngClass]="currentStep === 'resend-otp' ? 'bg-blue-600' : 'bg-green-600'">
-          1
+    <div class="mb-8">
+      <div class="flex items-center justify-between relative">
+        <!-- Step 1 -->
+        <div class="flex flex-col items-center flex-1 relative z-10">
+          <div 
+            class="w-10 h-10 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center font-bold text-white/60 transition-all duration-300 mb-2"
+            [class.bg-white/90]="currentStep === 'resend-otp'"
+            [class.text-purple-600]="currentStep === 'resend-otp'"
+            [class.border-white/90]="currentStep === 'resend-otp'"
+            [class.scale-110]="currentStep === 'resend-otp'"
+            [class.bg-green-500]="currentStep !== 'resend-otp'"
+            [class.text-white]="currentStep !== 'resend-otp'"
+            [class.border-green-500]="currentStep !== 'resend-otp'"
+          >
+            1
+          </div>
+          <div 
+            class="text-xs text-white/60 text-center transition-colors duration-300"
+            [class.text-white]="currentStep === 'resend-otp'"
+            [class.font-semibold]="currentStep === 'resend-otp'"
+            [class.text-green-500]="currentStep !== 'resend-otp'"
+          >
+            Send OTP
+          </div>
         </div>
-        <span class="ml-2 text-sm font-medium"
-              [ngClass]="currentStep === 'resend-otp' ? 'text-blue-600' : 'text-green-600'">
-          Send OTP
-        </span>
-      </div>
-      <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
-      <div class="flex items-center">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
-             [ngClass]="currentStep === 'verify-otp' ? 'bg-blue-600' : 
-                        currentStep === 'reset-password' ? 'bg-green-600' : 'bg-gray-400'">
-          2
+
+        <!-- Step line 1 -->
+        <div 
+          class="flex-1 h-0.5 bg-white/20 mx-2 mb-6 transition-colors duration-300"
+          [class.bg-green-500]="currentStep !== 'resend-otp'"
+        ></div>
+
+        <!-- Step 2 -->
+        <div class="flex flex-col items-center flex-1 relative z-10">
+          <div 
+            class="w-10 h-10 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center font-bold text-white/60 transition-all duration-300 mb-2"
+            [class.bg-white/90]="currentStep === 'verify-otp'"
+            [class.text-purple-600]="currentStep === 'verify-otp'"
+            [class.border-white/90]="currentStep === 'verify-otp'"
+            [class.scale-110]="currentStep === 'verify-otp'"
+            [class.bg-green-500]="currentStep === 'reset-password'"
+            [class.text-white]="currentStep === 'reset-password'"
+            [class.border-green-500]="currentStep === 'reset-password'"
+          >
+            2
+          </div>
+          <div 
+            class="text-xs text-white/60 text-center transition-colors duration-300"
+            [class.text-white]="currentStep === 'verify-otp'"
+            [class.font-semibold]="currentStep === 'verify-otp'"
+            [class.text-green-500]="currentStep === 'reset-password'"
+          >
+            Verify OTP
+          </div>
         </div>
-        <span class="ml-2 text-sm font-medium"
-              [ngClass]="currentStep === 'verify-otp' ? 'text-blue-600' : 
-                         currentStep === 'reset-password' ? 'text-green-600' : 'text-gray-400'">
-          Verify OTP
-        </span>
-      </div>
-      <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
-      <div class="flex items-center">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
-             [ngClass]="currentStep === 'reset-password' ? 'bg-blue-600' : 'bg-gray-400'">
-          3
+
+        <!-- Step line 2 -->
+        <div 
+          class="flex-1 h-0.5 bg-white/20 mx-2 mb-6 transition-colors duration-300"
+          [class.bg-green-500]="currentStep === 'reset-password'"
+        ></div>
+
+        <!-- Step 3 -->
+        <div class="flex flex-col items-center flex-1 relative z-10">
+          <div 
+            class="w-10 h-10 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center font-bold text-white/60 transition-all duration-300 mb-2"
+            [class.bg-white/90]="currentStep === 'reset-password'"
+            [class.text-purple-600]="currentStep === 'reset-password'"
+            [class.border-white/90]="currentStep === 'reset-password'"
+            [class.scale-110]="currentStep === 'reset-password'"
+          >
+            3
+          </div>
+          <div 
+            class="text-xs text-white/60 text-center transition-colors duration-300"
+            [class.text-white]="currentStep === 'reset-password'"
+            [class.font-semibold]="currentStep === 'reset-password'"
+          >
+            Reset Password
+          </div>
         </div>
-        <span class="ml-2 text-sm font-medium"
-              [ngClass]="currentStep === 'reset-password' ? 'text-blue-600' : 'text-gray-400'">
-          Reset Password
-        </span>
       </div>
     </div>
 
     <!-- Step 1: Resend OTP -->
-    <div *ngIf="currentStep === 'resend-otp'" class="bg-white p-6 rounded-lg shadow-md">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Step 1: Send OTP to Your Email</h3>
-      <form [formGroup]="resendOtpForm" (ngSubmit)="onResendOtp()">
-        <div class="mb-4">
-          <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-          <input id="email" name="email" type="email" formControlName="email" 
-                 class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                 placeholder="Enter your email address">
-          <div *ngIf="resendOtpF['email'].invalid && (resendOtpF['email'].dirty || resendOtpF['email'].touched)" 
-               class="mt-1 text-sm text-red-600">
-            <div *ngIf="resendOtpF['email'].errors?.['required']">Email is required</div>
-            <div *ngIf="resendOtpF['email'].errors?.['email']">Please enter a valid email</div>
+    <div *ngIf="currentStep === 'resend-otp'" class="space-y-4">
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+        <h3 class="text-lg font-semibold text-white mb-4">Step 1: Send OTP to Your Email</h3>
+        <form [formGroup]="resendOtpForm" (ngSubmit)="onResendOtp()" class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <label for="email" class="text-white font-medium text-sm">Email Address</label>
+            <input id="email" name="email" type="email" formControlName="email" 
+                   [ngClass]="{ 'border-red-500 bg-red-10': submitted && resendOtpF['email'].errors }"
+                   class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
+                   placeholder="Enter your email address">
+            @if (submitted && resendOtpF['email'].errors) {
+              <div class="text-red-400 text-sm mt-2 font-medium">
+                @if (resendOtpF['email'].errors['required']) {
+                  <span>Email is required</span>
+                }
+                @if (resendOtpF['email'].errors['email']) {
+                  <span>Please enter a valid email</span>
+                }
+              </div>
+            }
           </div>
-        </div>
 
-        <div class="flex space-x-3">
-          <button type="submit" [disabled]="loading" 
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50">
-            <span *ngIf="!loading">Send OTP</span>
-            <span *ngIf="loading">Sending...</span>
-          </button>
-          <button type="button" (click)="router.navigate(['/auth/login'])"
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            Back to Login
-          </button>
-        </div>
-      </form>
+          <div class="flex gap-3">
+            <button type="submit" [disabled]="loading" 
+                    class="flex-1 bg-white/20 hover:bg-white/30 text-white font-medium py-3 px-4 rounded-xl border border-white/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span *ngIf="!loading">Send OTP</span>
+              <span *ngIf="loading">Sending...</span>
+            </button>
+            <button type="button" (click)="router.navigate(['/auth/login'])"
+                    class="flex-1 bg-transparent hover:bg-white/10 text-white font-medium py-3 px-4 rounded-xl border border-white/20 transition-all duration-300">
+              Back to Login
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Step 2: Verify OTP -->
-    <div *ngIf="currentStep === 'verify-otp'" class="bg-white p-6 rounded-lg shadow-md">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Step 2: Verify OTP</h3>
-      <form [formGroup]="verifyOtpForm" (ngSubmit)="onVerifyOtp()">
-        <div class="mb-4">
-          <label for="verify-email" class="block text-sm font-medium text-gray-700">Email Address</label>
-          <input id="verify-email" name="email" type="email" formControlName="email" readonly
-                 class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 bg-gray-100 text-gray-900 rounded-md sm:text-sm">
-        </div>
-
-        <div class="mb-4">
-          <label for="otp" class="block text-sm font-medium text-gray-700">OTP Code</label>
-          <input id="otp" name="otp" type="text" formControlName="otp" 
-                 (input)="onOtpInput($event)"
-                 class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                 placeholder="Enter 6-digit OTP">
-          <div *ngIf="verifyOtpF['otp'].invalid && (verifyOtpF['otp'].dirty || verifyOtpF['otp'].touched)" 
-               class="mt-1 text-sm text-red-600">
-            <div *ngIf="verifyOtpF['otp'].errors?.['required']">OTP is required</div>
-            <div *ngIf="verifyOtpF['otp'].errors?.['pattern']">OTP must be 6 digits</div>
+    <div *ngIf="currentStep === 'verify-otp'" class="space-y-4">
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+        <h3 class="text-lg font-semibold text-white mb-4">Step 2: Verify OTP</h3>
+        <form [formGroup]="verifyOtpForm" (ngSubmit)="onVerifyOtp()" class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <label for="verify-email" class="text-white font-medium text-sm">Email Address</label>
+            <input id="verify-email" name="email" type="email" formControlName="email" readonly
+                   class="bg-white/5 border border-white/20 rounded-xl px-4 py-3.5 text-white/80 rounded-xl sm:text-sm">
           </div>
-        </div>
 
-        <div class="flex space-x-3">
-          <button type="submit" [disabled]="loading" 
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50">
-            <span *ngIf="!loading">Verify OTP</span>
-            <span *ngIf="loading">Verifying...</span>
-          </button>
-          <button type="button" (click)="goBack()"
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            Back
-          </button>
-        </div>
-      </form>
+          <div class="flex flex-col gap-2">
+            <label for="otp" class="text-white font-medium text-sm">OTP Code</label>
+            <input id="otp" name="otp" type="text" formControlName="otp" 
+                   (input)="onOtpInput($event)"
+                   [ngClass]="{ 'border-red-500 bg-red-10': submitted && verifyOtpF['otp'].errors }"
+                   class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
+                   placeholder="Enter 6-digit OTP">
+            @if (submitted && verifyOtpF['otp'].errors) {
+              <div class="text-red-400 text-sm mt-2 font-medium">
+                @if (verifyOtpF['otp'].errors['required']) {
+                  <span>OTP is required</span>
+                }
+                @if (verifyOtpF['otp'].errors['pattern']) {
+                  <span>OTP must be 6 digits</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="flex gap-3">
+            <button type="submit" [disabled]="loading" 
+                    class="flex-1 bg-white/20 hover:bg-white/30 text-white font-medium py-3 px-4 rounded-xl border border-white/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span *ngIf="!loading">Verify OTP</span>
+              <span *ngIf="loading">Verifying...</span>
+            </button>
+            <button type="button" (click)="goBack()"
+                    class="flex-1 bg-transparent hover:bg-white/10 text-white font-medium py-3 px-4 rounded-xl border border-white/20 transition-all duration-300">
+              Back
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Step 3: Reset Password -->
-    <div *ngIf="currentStep === 'reset-password'" class="bg-white p-6 rounded-lg shadow-md">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Step 3: Reset Your Password</h3>
-      <form [formGroup]="resetPasswordForm" (ngSubmit)="onResetPassword()">
-        <div class="mb-4">
-          <label for="new-password" class="block text-sm font-medium text-gray-700">New Password</label>
-          <input id="new-password" name="newPassword" type="password" formControlName="newPassword" 
-                 class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                 placeholder="Enter new password">
-          <div *ngIf="resetPasswordF['newPassword'].invalid && (resetPasswordF['newPassword'].dirty || resetPasswordF['newPassword'].touched)" 
-               class="mt-1 text-sm text-red-600">
-            <div *ngIf="resetPasswordF['newPassword'].errors?.['required']">New password is required</div>
-            <div *ngIf="resetPasswordF['newPassword'].errors?.['minlength']">Password must be at least 6 characters</div>
+    <div *ngIf="currentStep === 'reset-password'" class="space-y-4">
+      <div class="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+        <h3 class="text-lg font-semibold text-white mb-4">Step 3: Reset Your Password</h3>
+        <form [formGroup]="resetPasswordForm" (ngSubmit)="onResetPassword()" class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <label for="new-password" class="text-white font-medium text-sm">New Password</label>
+            <input id="new-password" name="newPassword" type="password" formControlName="newPassword" 
+                   [ngClass]="{ 'border-red-500 bg-red-10': submitted && resetPasswordF['newPassword'].errors }"
+                   class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
+                   placeholder="Enter new password">
+            @if (submitted && resetPasswordF['newPassword'].errors) {
+              <div class="text-red-400 text-sm mt-2 font-medium">
+                @if (resetPasswordF['newPassword'].errors['required']) {
+                  <span>New password is required</span>
+                }
+                @if (resetPasswordF['newPassword'].errors['minlength']) {
+                  <span>Password must be at least 6 characters</span>
+                }
+              </div>
+            }
           </div>
-        </div>
 
-        <div class="mb-4">
-          <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
-          <input id="confirm-password" name="confirmPassword" type="password" formControlName="confirmPassword" 
-                 class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                 placeholder="Confirm new password">
-          <div *ngIf="resetPasswordF['confirmPassword'].invalid && (resetPasswordF['confirmPassword'].dirty || resetPasswordF['confirmPassword'].touched)" 
-               class="mt-1 text-sm text-red-600">
-            <div *ngIf="resetPasswordF['confirmPassword'].errors?.['required']">Please confirm your password</div>
-            <div *ngIf="resetPasswordF['confirmPassword'].errors?.['mustMatch']">Passwords do not match</div>
+          <div class="flex flex-col gap-2">
+            <label for="confirm-password" class="text-white font-medium text-sm">Confirm Password</label>
+            <input id="confirm-password" name="confirmPassword" type="password" formControlName="confirmPassword" 
+                   [ngClass]="{ 'border-red-500 bg-red-10': submitted && resetPasswordF['confirmPassword'].errors }"
+                   class="bg-white/10 border border-white/30 rounded-xl px-4 py-3.5 text-white placeholder-white/60 transition-all duration-300 outline-none focus:bg-white/15 focus:border-white/50 focus:shadow-[0_0_3px_rgba(255,255,255,0.1)]"
+                   placeholder="Confirm new password">
+            @if (submitted && resetPasswordF['confirmPassword'].errors) {
+              <div class="text-red-400 text-sm mt-2 font-medium">
+                @if (resetPasswordF['confirmPassword'].errors['required']) {
+                  <span>Please confirm your password</span>
+                }
+                @if (resetPasswordF['confirmPassword'].errors['mustMatch']) {
+                  <span>Passwords do not match</span>
+                }
+              </div>
+            }
           </div>
-        </div>
 
-        <div class="flex space-x-3">
-          <button type="submit" [disabled]="loading" 
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50">
-            <span *ngIf="!loading">Reset Password</span>
-            <span *ngIf="loading">Resetting...</span>
-          </button>
-          <button type="button" (click)="goBack()"
-                  class="flex-1 group relative w-full flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            Back
-          </button>
-        </div>
-      </form>
+          <div class="flex gap-3">
+            <button type="submit" [disabled]="loading" 
+                    class="flex-1 bg-white/20 hover:bg-white/30 text-white font-medium py-3 px-4 rounded-xl border border-white/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span *ngIf="!loading">Reset Password</span>
+              <span *ngIf="loading">Resetting...</span>
+            </button>
+            <button type="button" (click)="goBack()"
+                    class="flex-1 bg-transparent hover:bg-white/10 text-white font-medium py-3 px-4 rounded-xl border border-white/20 transition-all duration-300">
+              Back
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Error and Success Messages -->
-    <div *ngIf="error" class="rounded-md bg-red-50 p-4">
-      <div class="flex">
-        <div class="ml-3">
-          <h3 class="text-sm font-medium text-red-800">Error</h3>
-          <div class="mt-2 text-sm text-red-700">
-            <p>{{ error }}</p>
+    @if (error) {
+      <div class="bg-red-500/20 backdrop-blur-sm border border-red-500/30 rounded-xl p-4">
+        <div class="flex items-start gap-3">
+          <div class="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-sm font-semibold text-red-100">Error</h3>
+            <p class="mt-1 text-sm text-red-200">{{ error }}</p>
           </div>
         </div>
       </div>
-    </div>
+    }
 
-    <div *ngIf="success" class="rounded-md bg-green-50 p-4">
-      <div class="flex">
-        <div class="ml-3">
-          <h3 class="text-sm font-medium text-green-800">Success</h3>
-          <div class="mt-2 text-sm text-green-700">
-            <p>{{ success }}</p>
+    @if (success) {
+      <div class="bg-green-500/20 backdrop-blur-sm border border-green-500/30 rounded-xl p-4">
+        <div class="flex items-start gap-3">
+          <div class="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <polyline points="20,6 9,17 4,12"></polyline>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-sm font-semibold text-green-100">Success</h3>
+            <p class="mt-1 text-sm text-green-200">{{ success }}</p>
           </div>
         </div>
+        <!-- Manual navigation button as fallback -->
+        @if (success.includes('OTP has been sent')) {
+          <div class="mt-3">
+            <button type="button" (click)="goToOtpStep()" 
+                    class="text-sm text-green-300 hover:text-green-100 underline transition-colors duration-200">
+              Go to OTP verification step
+            </button>
+          </div>
+        }
       </div>
-      <!-- Manual navigation button as fallback -->
-      <div class="mt-3" *ngIf="success.includes('OTP has been sent')">
-        <button type="button" (click)="goToOtpStep()" 
-                class="text-sm text-blue-600 hover:text-blue-800 underline">
-          Go to OTP verification step
-        </button>
-      </div>
-    </div>
+    }
   </div>
 </div>

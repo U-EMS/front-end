@@ -1,43 +1,62 @@
 @if (isVisible) {
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000]" (click)="onClose()">
-  <div class="bg-white rounded-lg w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-[0_10px_25px_rgba(0,0,0,0.2)] animate-slide-in" (click)="$event.stopPropagation()">
-    <div class="flex justify-between items-center p-5 border-b border-gray-200">
-      <h2 class="m-0 text-xl font-semibold text-gray-900">Add Activity Director</h2>
-      <button class="bg-transparent border-none p-1 rounded cursor-pointer flex items-center justify-center text-gray-600 hover:bg-gray-100 hover:text-gray-700" (click)="onClose()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1000] p-4" (click)="onClose()">
+  <div class="bg-white rounded-2xl w-[90%] max-w-[500px] max-h-[90vh] overflow-y-auto shadow-2xl transform transition-all duration-300 scale-100 animate-slide-in" (click)="$event.stopPropagation()">
+    <div class="flex justify-between items-center p-6 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-purple-50 rounded-t-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="m-0 text-xl font-bold text-gray-900">Add Activity Director</h2>
+          <p class="text-sm text-gray-600 mt-1">Assign a director to manage this activity</p>
+        </div>
+      </div>
+      <button class="w-10 h-10 bg-white/80 hover:bg-white text-gray-600 hover:text-gray-800 rounded-xl transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg backdrop-blur-sm" (click)="onClose()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
       </button>
     </div>
 
-    <div class="p-6">
+    <div class="p-8 space-y-6">
       <!-- Error Message -->
       @if (error) {
-        <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-          <p class="text-red-700 text-sm m-0">{{ error }}</p>
+        <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+          <div class="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </div>
+          <p class="text-red-800 font-medium text-sm m-0">{{ error }}</p>
         </div>
       }
 
       <!-- Student Selection -->
-      <div class="mb-4">
-        <label for="student-select" class="block mb-2 font-medium text-gray-700 text-sm">Select Student *</label>
+      <div class="space-y-2">
+        <label for="student-select" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-blue-500 rounded"></span>
+          Select Student *
+        </label>
         <div class="relative">
-          <div class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] cursor-pointer bg-white"
+          <div class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 cursor-pointer bg-white hover:border-gray-300"
                (click)="toggleStudentDropdown()" 
                [class.border-blue-500]="studentDropdownOpen">
-            <span class="text-gray-700" *ngIf="!selectedStudent">Select a student</span>
-            <span class="text-gray-700" *ngIf="selectedStudent">{{ selectedStudent.fullName }} ({{ selectedStudent.email }})</span>
-            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span class="text-gray-500" *ngIf="!selectedStudent">Choose a student to assign as director</span>
+            <span class="text-gray-900 font-medium" *ngIf="selectedStudent">{{ selectedStudent.fullName }}</span>
+            <span class="text-gray-500 text-xs ml-2" *ngIf="selectedStudent">({{ selectedStudent.email }})</span>
+            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform duration-200" 
+                 [class.rotate-180]="studentDropdownOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
           </div>
           
           @if (studentDropdownOpen) {
-          <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
-            <div class="p-2 border-b border-gray-200">
+          <div class="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-auto">
+            <div class="p-3 border-b border-gray-100 bg-gray-50">
               <input type="text" 
-                     class="w-full p-2 px-3 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500"
+                     class="w-full p-2.5 px-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
                      [(ngModel)]="studentSearchTerm"
                      (input)="filterStudents()"
                      (click)="$event.stopPropagation()"
@@ -45,16 +64,20 @@
                      #studentSearchInput>
             </div>
             @if (loadingStudents) {
-              <div class="p-3 text-center text-gray-500">Loading students...</div>
+              <div class="p-4 text-center text-gray-500 flex items-center justify-center gap-2">
+                <div class="w-4 h-4 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
+                Loading students...
+              </div>
             }
             @for (student of filteredStudents; track student.id) {
-              <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+              <div class="px-4 py-3 hover:bg-blue-50 cursor-pointer text-sm transition-colors duration-150 border-b border-gray-50 last:border-b-0"
                    (click)="selectStudent(student)">
-                {{ student.fullName }} ({{ student.email }})
+                <div class="font-medium text-gray-900">{{ student.fullName }}</div>
+                <div class="text-xs text-gray-500">{{ student.email }}</div>
               </div>
             }
             @if (filteredStudents.length === 0 && !loadingStudents) {
-              <div class="p-3 text-center text-gray-500">No students found</div>
+              <div class="p-4 text-center text-gray-500 text-sm">No students found</div>
             }
           </div>
           }
@@ -62,24 +85,29 @@
       </div>
 
       <!-- Committee Selection -->
-      <div class="mb-4">
-        <label for="committee-select" class="block mb-2 font-medium text-gray-700 text-sm">Assign to Committee (Optional)</label>
+      <div class="space-y-2">
+        <label for="committee-select" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-purple-500 rounded"></span>
+          Assign to Committee
+          <span class="text-xs font-normal text-gray-500">(Optional)</span>
+        </label>
         <div class="relative">
-          <div class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] cursor-pointer bg-white"
+          <div class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10 cursor-pointer bg-white hover:border-gray-300"
                (click)="toggleCommitteeDropdown()" 
-               [class.border-blue-500]="committeeDropdownOpen">
-            <span class="text-gray-700" *ngIf="!selectedCommittee">No committee assigned</span>
-            <span class="text-gray-700" *ngIf="selectedCommittee">{{ selectedCommittee.name }}</span>
-            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               [class.border-purple-500]="committeeDropdownOpen">
+            <span class="text-gray-500" *ngIf="!selectedCommittee">No committee assigned</span>
+            <span class="text-gray-900 font-medium" *ngIf="selectedCommittee">{{ selectedCommittee.name }}</span>
+            <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform duration-200" 
+                 [class.rotate-180]="committeeDropdownOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
           </div>
           
           @if (committeeDropdownOpen) {
-          <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
-            <div class="p-2 border-b border-gray-200">
+          <div class="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-auto">
+            <div class="p-3 border-b border-gray-100 bg-gray-50">
               <input type="text" 
-                     class="w-full p-2 px-3 border border-gray-200 rounded text-sm focus:outline-none focus:border-blue-500"
+                     class="w-full p-2.5 px-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/10"
                      [(ngModel)]="committeeSearchTerm"
                      (input)="filterCommittees()"
                      (click)="$event.stopPropagation()"
@@ -87,16 +115,19 @@
                      #committeeSearchInput>
             </div>
             @if (loadingCommittees) {
-              <div class="p-3 text-center text-gray-500">Loading committees...</div>
+              <div class="p-4 text-center text-gray-500 flex items-center justify-center gap-2">
+                <div class="w-4 h-4 border-2 border-gray-300 border-t-purple-500 rounded-full animate-spin"></div>
+                Loading committees...
+              </div>
             }
             @for (committee of filteredActivityCommittees; track committee.id) {
-              <div class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+              <div class="px-4 py-3 hover:bg-purple-50 cursor-pointer text-sm transition-colors duration-150 border-b border-gray-50 last:border-b-0"
                    (click)="selectCommittee(committee)">
-                {{ committee.name }}
+                <div class="font-medium text-gray-900">{{ committee.name }}</div>
               </div>
             }
             @if (filteredActivityCommittees.length === 0 && !loadingCommittees) {
-              <div class="p-3 text-center text-gray-500">No committees found</div>
+              <div class="p-4 text-center text-gray-500 text-sm">No committees found</div>
             }
           </div>
           }
@@ -104,13 +135,16 @@
       </div>
 
       <!-- Position Name -->
-      <div class="mb-4">
-        <label for="position-name" class="block mb-2 font-medium text-gray-700 text-sm">Position Title *</label>
+      <div class="space-y-2">
+        <label for="position-name" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-green-500 rounded"></span>
+          Position Title *
+        </label>
         <input
           id="position-name"
           name="positionName"
           type="text"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)]"
+          class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 hover:border-gray-300"
           [(ngModel)]="formData.positionName"
           placeholder="e.g., Marketing Director, Technical Director"
           required
@@ -118,12 +152,15 @@
       </div>
 
       <!-- Job Description -->
-      <div class="mb-6">
-        <label for="job-description" class="block mb-2 font-medium text-gray-700 text-sm">Job Description *</label>
+      <div class="space-y-2">
+        <label for="job-description" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <span class="w-1 h-4 bg-orange-500 rounded"></span>
+          Job Description *
+        </label>
         <textarea
           id="job-description"
           name="jobDescription"
-          class="w-full p-2.5 px-3 border border-gray-300 rounded-md text-sm transition-all duration-200 focus:outline-none focus:border-blue-500 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] resize-y min-h-[100px]"
+          class="w-full p-3 px-4 border border-gray-200 rounded-xl text-sm transition-all duration-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 resize-y min-h-[120px] hover:border-gray-300"
           [(ngModel)]="formData.jobDescription"
           placeholder="Describe the responsibilities and role of this director position..."
           rows="4"
@@ -132,16 +169,16 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 p-5 border-t border-gray-200 bg-gray-50">
+    <div class="flex justify-end gap-4 p-6 border-t border-gray-100 bg-gray-50/50">
       <button 
-        class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed" 
+        class="px-6 py-3 bg-white text-gray-700 font-medium rounded-xl border border-gray-200 hover:bg-gray-50 transition-all duration-200 hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed" 
         (click)="onClose()" 
         [disabled]="loading"
       >
         Cancel
       </button>
       <button 
-        class="p-2.5 px-4 rounded-md text-sm font-medium cursor-pointer transition-all duration-200 border border-transparent bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed" 
+        class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-medium rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none" 
         (click)="onSave()" 
         [disabled]="loading || !formData.directorId || !formData.positionName.trim() || !formData.jobDescription.trim()"
       >
@@ -150,7 +187,7 @@
         }
         @if (loading) {
           <span class="flex items-center gap-2">
-            <div class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
             Adding...
           </span>
         }

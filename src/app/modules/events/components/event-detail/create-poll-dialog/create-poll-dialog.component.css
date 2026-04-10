@@ -1,60 +1,129 @@
 .create-poll-dialog {
-  animation: slideIn 0.3s ease-out;
+  animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(-30px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .form-input {
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .form-input:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-input:hover {
+  border-color: rgba(59, 130, 246, 0.3);
 }
 
 .option-input {
-  transition: all 0.15s ease-in-out;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .option-input:focus {
-  transform: translateX(2px);
+  transform: translateX(4px);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.option-input-group {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.option-input-group:hover {
+  border-color: rgba(59, 130, 246, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .btn-remove {
-  transition: all 0.15s ease-in-out;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-remove:hover:not(:disabled) {
-  transform: scale(1.1);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+}
+
+.btn-remove:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .btn-remove:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
+  transform: none;
 }
 
+/* Enhanced focus states */
+input[type="text"]:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Mobile responsive improvements */
 @media (max-width: 640px) {
   .create-poll-dialog {
     margin: 1rem;
     max-height: calc(100vh - 2rem);
+    border-radius: 1rem;
   }
   
   .option-input-group {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.75rem;
   }
   
-  .option-number {
+  .option-input-group > div:first-child {
     width: auto;
     margin-bottom: 0.5rem;
+  }
+  
+  .option-input-group > input {
+    order: 2;
+  }
+  
+  .option-input-group > button {
+    order: 3;
+    align-self: flex-end;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .create-poll-dialog {
+    background: #1f2937;
+    color: #f3f4f6;
+  }
+  
+  .form-input {
+    background: #374151;
+    border-color: #4b5563;
+    color: #f3f4f6;
+  }
+  
+  .form-input:focus {
+    border-color: #3b82f6;
   }
 }

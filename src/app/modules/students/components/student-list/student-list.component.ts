@@ -9,7 +9,7 @@ import { UserService } from '../../services/user.service';
 import { ApiService } from '../../../../core/services/api.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { CsvPreviewComponent } from '../csv-preview/csv-preview.component';
-import { SkippedRowsModalComponent } from '../skipped-rows-modal/skipped-rows-modal.component';
+import { StudentSkippedRowsModalComponent } from '../student-skipped-rows-modal/student-skipped-rows-modal.component';
 import { CsvRow, CsvRowData } from '../csv-preview/csv-row.model';
 
 interface CsvImportResponse {
@@ -29,7 +29,7 @@ interface CsvImportResponse {
 @Component({
   selector: 'app-student-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, CsvPreviewComponent, SkippedRowsModalComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, CsvPreviewComponent, StudentSkippedRowsModalComponent],
   providers: [UserService],
   templateUrl: './student-list.component.html'
 })

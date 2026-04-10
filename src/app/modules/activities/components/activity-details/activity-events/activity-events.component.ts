@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventService } from '../../../../events/services/event.service';
-import { Event } from '../../../../../core/models/event.model';
+import { Event, EventStatus } from '../../../../../core/models/event.model';
 
 @Component({
     selector: 'app-activity-events',
@@ -89,5 +89,10 @@ export class ActivityEventsComponent implements OnInit, OnDestroy {
         } catch (e) {
             return dateString;
         }
+    }
+
+    canEditEvent(event: Event): boolean {
+        const eventStatus = event.status?.toUpperCase();
+        return eventStatus !== EventStatus.ENDED && eventStatus !== EventStatus.LIVE;
     }
 }

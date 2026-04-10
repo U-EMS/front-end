@@ -1,5 +1,5 @@
-<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-xl shadow-2xl max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
     <!-- Header -->
     <div class="p-6 border-b border-gray-200">
       <div class="flex justify-between items-center mb-4">
@@ -13,8 +13,8 @@
       </div>
 
       <!-- Controls -->
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="flex items-center gap-2">
             <input 
               type="checkbox" 
@@ -49,7 +49,7 @@
 
     <!-- Table -->
     <div class="flex-1 overflow-auto">
-      <div class="min-w-[800px]">
+      <div class="min-w-[600px]">
         <!-- Table Header -->
         <div class="grid grid-cols-7 gap-4 p-4 bg-gray-50 border-b border-gray-200 font-semibold text-sm text-gray-700">
           <div class="flex items-center gap-2">
@@ -159,7 +159,7 @@
 
     <!-- Footer -->
     <div class="p-6 border-t border-gray-200 bg-gray-50">
-      <div class="flex justify-between items-center">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div class="text-sm text-gray-600">
           @if (getSelectedCount() > 0) {
             <span class="font-medium text-blue-600">{{ getSelectedCount() }}</span> rows selected for import
@@ -167,19 +167,24 @@
             Select rows to import
           }
         </div>
-        <div class="flex gap-3">
+        <div class="flex gap-3 w-full sm:w-auto">
           <button 
             (click)="onClose()" 
-            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+            class="flex-1 sm:flex-none px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
           >
             Cancel
           </button>
           <button 
             (click)="onImport()" 
-            [disabled]="getSelectedCount() === 0"
-            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            [disabled]="getSelectedCount() === 0 || importing"
+            class="flex-1 sm:flex-none px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            Import {{ getSelectedCount() }} Selected Activities
+            @if (importing) {
+              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              Importing...
+            } @else {
+              Import {{ getSelectedCount() }} Selected Activities
+            }
           </button>
         </div>
       </div>

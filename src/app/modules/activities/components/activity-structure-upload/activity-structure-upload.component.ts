@@ -35,6 +35,7 @@ export class ActivityStructureUploadComponent {
   skippedRows: any[] = [];
   showSkippedRowsModal = false;
   selectedSkippedRowsCount = 0;
+  selectedRowsCount = 0;
 
   constructor(private apiService: ApiService) { }
 
@@ -46,9 +47,9 @@ export class ActivityStructureUploadComponent {
   downloadTemplate(): void {
     // Create CSV content for activity structure template
     const csvContent = `committeeName,committeeDescription,directorCollageId,directorPositionName,directorJobDescription,headCollageId,memberCollageIds
-Media Committee,Handles media coverage and content creation,20230110,Media Director,Leads media team and coordinates campaigns,20230120,"20230121,20230122,20230123"
-Operations Committee,Handles event logistics and execution,20230111,Operations Director,Oversees logistics planning and event operations,20230124,"20230125,20230126"
-Technical Committee,Manages technical aspects and equipment,20230112,Technical Director,Handles technical setup and equipment management,20230127,"20230128,20230129"`;
+Media Committee,Handles media coverage and content creation,,,Optional - Director ID,Optional - Director Position,Optional - Director Job Description,20230120,"20230121,20230122,20230123"
+Operations Committee,Handles event logistics and execution,,,Optional - Director ID,Optional - Director Position,Optional - Director Job Description,20230124,"20230125,20230126"
+Technical Committee,Manages technical aspects and equipment,,,Optional - Director ID,Optional - Director Position,Optional - Director Job Description,20230127,"20230128,20230129"`;
 
     // Create blob with CSV MIME type and BOM for Excel compatibility
     const BOM = '\uFEFF';
@@ -93,6 +94,7 @@ Technical Committee,Manages technical aspects and equipment,20230112,Technical D
       const csvText = e.target?.result as string;
       this.csvRows = this.parseActivityStructureCsv(csvText);
       this.parsingFile = false;
+      this.selectedRowsCount = 0;
       this.showCsvPreview = true;
     };
     reader.readAsText(file);
@@ -129,13 +131,22 @@ Technical Committee,Manages technical aspects and equipment,20230112,Technical D
 
   validateActivityStructureRow(row: ActivityStructureCsvRow): void {
     const data = row.data;
+
+    // Check if any director field is provided
+    const hasAnyDirectorField = !!(data.directorCollageId || data.directorPositionName || data.directorJobDescription);
+
+    // If any director field is provided, all must be provided
+    const directorFieldsValid = !hasAnyDirectorField || !!(
+      data.directorCollageId &&
+      data.directorPositionName &&
+      data.directorJobDescription
+    );
+
     row.valid = !!(
       data.committeeName &&
       data.committeeDescription &&
-      data.directorCollageId &&
-      data.directorPositionName &&
-      data.directorJobDescription &&
-      data.headCollageId
+      data.headCollageId &&
+      directorFieldsValid
     );
   }
 
@@ -150,6 +161,11 @@ Technical Committee,Manages technical aspects and equipment,20230112,Technical D
   onCsvPreviewClose(): void {
     this.showCsvPreview = false;
     this.csvRows = [];
+    this.selectedRowsCount = 0;
+  }
+
+  onSelectionChange(count: number): void {
+    this.selectedRowsCount = count;
   }
 
   onCsvPreviewImport(selectedRows: ActivityStructureCsvRow[]): void {

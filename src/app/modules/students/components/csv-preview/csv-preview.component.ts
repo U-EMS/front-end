@@ -18,6 +18,7 @@ export class CsvPreviewComponent implements OnInit {
   invalidRows = 0;
   selectedRows: Set<number> = new Set();
   showOnlySkipped = false;
+  importing = false;
 
   constructor() { }
 
@@ -83,6 +84,13 @@ export class CsvPreviewComponent implements OnInit {
     row.originalData = { ...row.data };
   }
 
+  updateField(row: CsvRow, fieldName: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    row.data[fieldName as keyof CsvRow['data']] = input.value;
+    this.validateRow(row);
+    this.calculateStats();
+  }
+
   saveRow(row: CsvRow): void {
     row.editing = false;
     this.validateRow(row);
@@ -106,10 +114,72 @@ export class CsvPreviewComponent implements OnInit {
 
   validateRow(row: CsvRow): void {
     // Required fields validation
-    row.valid = !!(row.data.fullName &&
-      row.data.email &&
-      row.data.collageId &&
-      row.data.email.includes('@')); // Basic email validation
+    const isNameValid = row.data.fullName && /^[a-zA-Z\s]+$/.test(row.data.fullName);
+    const isEmailValid = row.data.email && row.data.email.includes('@');
+    const isCollegeIdValid = !!row.data.collageId;
+
+    // Optional fields validation (if provided, must be valid)
+    let isPhoneValid = true;
+    if (row.data.phoneNumber) {
+      isPhoneValid = /^\d{11}$/.test(row.data.phoneNumber);
+    }
+    let isMajorValid = true;
+    if (row.data.major) {
+      // Add major validation logic here
+    }
+    let isGradeValid = true;
+    if (row.data.grade) {
+      // Add grade validation logic here
+    }
+
+    // Row is valid if all required fields are valid and optional fields (if provided) are valid
+    row.valid = !!(isNameValid && isEmailValid && isCollegeIdValid && isPhoneValid && isMajorValid && isGradeValid);
+  }
+
+  validateNameInput(event: KeyboardEvent): void {
+    const char = String.fromCharCode(event.which);
+    if (!/^[a-zA-Z\s]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
+  validateNumberInput(event: KeyboardEvent): void {
+    const char = String.fromCharCode(event.which);
+    if (!/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
+  validatePhoneInput(event: KeyboardEvent): void {
+    const char = String.fromCharCode(event.which);
+    if (!/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
+  updatePhoneField(row: CsvRow, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+
+    // Remove any non-digit characters
+    value = value.replace(/\D/g, '');
+
+    // Limit to 11 digits
+    if (value.length > 11) {
+      value = value.slice(0, 11);
+    }
+
+    row.data.phoneNumber = value;
+    input.value = value;
+    this.validateRow(row);
+    this.calculateStats();
+  }
+
+  validatePhoneLength(row: CsvRow): void {
+    if (row.data.phoneNumber && row.data.phoneNumber.length > 11) {
+      row.data.phoneNumber = row.data.phoneNumber.slice(0, 11);
+    }
+    this.validateRow(row);
   }
 
   onClose(): void {
@@ -117,8 +187,14 @@ export class CsvPreviewComponent implements OnInit {
   }
 
   onImport(): void {
-    const selectedRows = this.csvRows.filter(row => this.selectedRows.has(row.rowNumber) && row.valid);
+    this.importing = true;
+    const selectedRows = this.csvRows.filter(row => this.selectedRows.has(row.rowNumber));
     this.import.emit(selectedRows);
+
+    // Reset loading state after a delay to show the loading animation
+    setTimeout(() => {
+      this.importing = false;
+    }, 1000);
   }
 
   onImportSelected(): void {

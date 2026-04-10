@@ -13,6 +13,7 @@ export class ActivityStructureCsvPreviewComponent {
   @Input() csvRows: ActivityStructureCsvRow[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() import = new EventEmitter<ActivityStructureCsvRow[]>();
+  @Output() selectionChange = new EventEmitter<number>();
 
   selectedRows: Set<number> = new Set();
   showOnlySkipped = false;
@@ -25,6 +26,7 @@ export class ActivityStructureCsvPreviewComponent {
     } else {
       this.getVisibleRows().forEach(row => this.selectedRows.add(row.rowNumber));
     }
+    this.selectionChange.emit(this.selectedRows.size);
   }
 
   toggleRowSelection(rowNumber: number): void {
@@ -33,6 +35,7 @@ export class ActivityStructureCsvPreviewComponent {
     } else {
       this.selectedRows.add(rowNumber);
     }
+    this.selectionChange.emit(this.selectedRows.size);
   }
 
   areAllVisibleRowsSelected(): boolean {
@@ -68,13 +71,22 @@ export class ActivityStructureCsvPreviewComponent {
 
   validateRow(row: ActivityStructureCsvRow): void {
     const data = row.data;
+
+    // Check if any director field is provided
+    const hasAnyDirectorField = !!(data.directorCollageId || data.directorPositionName || data.directorJobDescription);
+
+    // If any director field is provided, all must be provided
+    const directorFieldsValid = !hasAnyDirectorField || !!(
+      data.directorCollageId &&
+      data.directorPositionName &&
+      data.directorJobDescription
+    );
+
     row.valid = !!(
-      data.committeeName && 
-      data.committeeDescription && 
-      data.directorCollageId && 
-      data.directorPositionName && 
-      data.directorJobDescription && 
-      data.headCollageId
+      data.committeeName &&
+      data.committeeDescription &&
+      data.headCollageId &&
+      directorFieldsValid
     );
   }
 

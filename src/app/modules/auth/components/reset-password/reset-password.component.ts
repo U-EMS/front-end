@@ -99,6 +99,10 @@ export class ResetPasswordComponent implements OnInit {
     });
   }
 
+  navigateToLogin(): void {
+    this.router.navigate(['/auth/login']);
+  }
+
   onSubmit(): void {
     this.submitted = true;
     this.error = '';

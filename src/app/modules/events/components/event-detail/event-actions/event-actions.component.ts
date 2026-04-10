@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Event } from '../../../../../core/models/event.model';
+import { Event, EventStatus } from '../../../../../core/models/event.model';
 
 @Component({
   selector: 'app-event-actions',
@@ -22,6 +22,7 @@ export class EventActionsComponent {
   @Output() leaveEvent = new EventEmitter<void>();
   @Output() createPoll = new EventEmitter<void>();
   @Output() viewPollResults = new EventEmitter<void>();
+  @Output() editEvent = new EventEmitter<void>();
 
   getRegistrationPercentage(): number {
     if (this.maxSpots === 0) return 0;
@@ -58,5 +59,14 @@ export class EventActionsComponent {
 
   onViewPollResults(): void {
     this.viewPollResults.emit();
+  }
+
+  get canEditEvent(): boolean {
+    const eventStatus = this.event.status?.toUpperCase();
+    return eventStatus !== EventStatus.ENDED && eventStatus !== EventStatus.LIVE;
+  }
+
+  onEditEvent(): void {
+    this.editEvent.emit();
   }
 }

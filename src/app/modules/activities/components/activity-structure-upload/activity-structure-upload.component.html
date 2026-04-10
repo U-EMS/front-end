@@ -1,13 +1,33 @@
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] backdrop-blur-[4px]" (click)="closeDialog()">
-  <div class="bg-white rounded-2xl w-[90%] max-w-[600px] max-h-[90vh] overflow-y-auto shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1),0_10px_10px_-5px_rgba(0,0,0,0.04)] animate-slideIn" (click)="$event.stopPropagation()">
-    <div class="flex items-center justify-between p-6 border-b border-gray-200">
-      <h2 class="m-0 text-xl font-semibold text-gray-800">Upload Activity Structure</h2>
-      <button class="bg-transparent border-none p-2 rounded-lg cursor-pointer text-gray-500 transition-all duration-200 hover:bg-gray-100 hover:text-gray-700" (click)="closeDialog()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-gray-900">Activity Structure Upload</h2>
+        <div class="flex items-center gap-4">
+          <!-- Filter Toggle -->
+          @if (importResult && importResult.skippedRows > 0) {
+            <button 
+              (click)="viewSkippedRows()" 
+              class="px-3 py-1.5 text-sm rounded-lg transition-colors bg-orange-100 text-orange-700"
+            >
+              View Skipped Rows ({{ importResult.skippedRows }})
+            </button>
+          }
+          <button (click)="closeDialog()" class="text-gray-400 hover:text-gray-600">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="mt-2 text-sm text-gray-600">
+        <span class="font-medium">{{ csvRows.length || 0 }}</span> rows loaded
+        @if (selectedRowsCount > 0) {
+          <span class="text-blue-600 ml-2">• <span class="font-medium">{{ selectedRowsCount }}</span> selected</span>
+        }
+      </div>
     </div>
 
     <div class="p-6">
@@ -35,14 +55,19 @@
                     , {{ importResult.skippedRows }} rows skipped
                   }
                 } @else if (importResult.createdRows !== undefined) {
-                  {{ importResult.createdRows }} of {{ importResult.totalRows }} committees imported successfully
-                  @if (importResult.skippedRows > 0) {
+                  @if (importResult.skippedRows > 0 && importResult.createdRows === 0) {
+                    All {{ importResult.totalRows }} rows were skipped due to validation errors
+                  } @else if (importResult.skippedRows > 0) {
+                    {{ importResult.createdRows }} of {{ importResult.totalRows }} committees imported successfully
                     , {{ importResult.skippedRows }} rows skipped
+                  } @else {
+                    {{ importResult.createdRows }} committees imported successfully
                   }
                 } @else {
-                  Activity structure import completed successfully
                   @if (importResult.skippedRows > 0) {
-                    , {{ importResult.skippedRows }} rows skipped
+                    All {{ importResult.totalRows }} rows were skipped due to validation errors
+                  } @else {
+                    Activity structure import completed successfully
                   }
                 }
               </p>
@@ -129,27 +154,14 @@
         </div>
       </div>
 
-      <!-- Format Information -->
-      <div class="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-        <h4 class="text-sm font-semibold text-gray-800 mb-2">Required CSV Format:</h4>
-        <div class="text-xs text-gray-600 space-y-1">
-          <p><strong>Required Headers:</strong> committeeName, committeeDescription, directorCollageId, directorPositionName, directorJobDescription, headCollageId</p>
-          <p><strong>Optional Headers:</strong> memberCollageIds (comma-separated collage IDs)</p>
-          <p class="mt-2"><strong>Example:</strong></p>
-          <code class="block bg-white p-2 border border-gray-300 rounded text-xs mt-1">
-            committeeName,committeeDescription,directorCollageId,directorPositionName,directorJobDescription,headCollageId,memberCollageIds<br>
-            Media Committee,Handles media coverage,20230110,Media Director,Leads media team,20230120,"20230121,20230122"
-          </code>
-        </div>
-      </div>
-    </div>
-
+   
     <!-- Activity Structure CSV Preview Modal -->
     @if (showCsvPreview) {
       <app-activity-structure-csv-preview 
         [csvRows]="csvRows"
         (close)="onCsvPreviewClose()"
         (import)="onCsvPreviewImport($event)"
+        (selectionChange)="onSelectionChange($event)"
       ></app-activity-structure-csv-preview>
     }
 
