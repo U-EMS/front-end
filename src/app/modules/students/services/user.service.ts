@@ -18,6 +18,12 @@ export class UserService {
     return this.apiService.get<User[]>('/admin/students');
   }
 
+  // Public method to get students without admin privileges
+  getPublicStudents(): Observable<User[]> {
+    console.log('Calling admin students endpoint for all users: /admin/students');
+    return this.apiService.get<User[]>('/admin/students');
+  }
+
   getUserById(id: number): Observable<User | null> {
     // Use admin students endpoint and filter for specific user
     return this.apiService.get<User[]>('/admin/students').pipe(

@@ -56,7 +56,7 @@ export class CvService {
       headers = headers.set('Authorization', `Bearer ${token}`);
     }
 
-    return this.http.get(`${this.apiUrl}/users/${userId}/cv`, {
+    return this.http.get(`${this.apiUrl}/uploads/cv/${userId}/cv.pdf`, {
       headers: headers,
       responseType: 'blob'
     });
@@ -69,6 +69,6 @@ export class CvService {
   }
 
   getCvUrl(userId: number): string {
-    return `${this.apiUrl}/users/${userId}/cv`;
+    return `${this.apiUrl}/uploads/cv/${userId}/cv.pdf`;
   }
 }

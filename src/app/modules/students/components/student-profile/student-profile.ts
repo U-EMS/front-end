@@ -11,11 +11,12 @@ import { EditProfileDialogComponent } from './edit-profile-dialog/edit-profile-d
 import { ImageViewerComponent } from '../../../../shared/components/image-viewer/image-viewer.component';
 import { environments } from '../../../../../environments/environment';
 import { CvService } from '../../../../core/services/cv.service';
+import { ActivityHistoryComponent } from '../activity-history/activity-history.component';
 
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, EditProfileDialogComponent, ImageViewerComponent],
+  imports: [CommonModule, HeaderComponent, EditProfileDialogComponent, ImageViewerComponent, ActivityHistoryComponent],
   templateUrl: './student-profile.html',
   providers: [UserService]
 })
@@ -104,7 +105,7 @@ export class StudentProfile implements OnInit, OnDestroy {
           // Ensure CV attachment URL is properly set
           if (!user.cvAttachment && user.id) {
             // If CV exists but not in response, construct the URL
-            user.cvAttachment = `${environments.apiUrl}/users/${user.id}/cv`;
+            user.cvAttachment = `${environments.apiUrl}/uploads/cv/${user.id}/cv.pdf`;
           }
 
           console.log('User data with CV:', user);
@@ -221,6 +222,18 @@ export class StudentProfile implements OnInit, OnDestroy {
         console.error('Error downloading CV:', err);
         this.cvDownloading = false;
 
+        // Try to read the error blob for more details
+        if (err.error instanceof Blob) {
+          err.error.text().then((errorText: string) => {
+            try {
+              const errorJson = JSON.parse(errorText);
+              console.error('Server error details:', errorJson);
+            } catch (e) {
+              console.error('Raw error text:', errorText);
+            }
+          });
+        }
+
         // Provide more specific error messages
         let errorMessage = 'Failed to download CV. Please try again.';
         if (err.status === 403) {
@@ -229,6 +242,8 @@ export class StudentProfile implements OnInit, OnDestroy {
           errorMessage = 'CV not found. The user may not have uploaded a CV yet.';
         } else if (err.status === 401) {
           errorMessage = 'Your session has expired. Please log in again.';
+        } else if (err.status === 500) {
+          errorMessage = 'Server error occurred. The CV file may not exist or there is a server issue.';
         }
 
         alert(errorMessage);
@@ -257,6 +272,18 @@ export class StudentProfile implements OnInit, OnDestroy {
         console.error('Error viewing CV:', err);
         this.cvViewing = false;
 
+        // Try to read the error blob for more details
+        if (err.error instanceof Blob) {
+          err.error.text().then((errorText: string) => {
+            try {
+              const errorJson = JSON.parse(errorText);
+              console.error('Server error details:', errorJson);
+            } catch (e) {
+              console.error('Raw error text:', errorText);
+            }
+          });
+        }
+
         // Provide more specific error messages
         let errorMessage = 'Failed to view CV. Please try again.';
         if (err.status === 403) {
@@ -265,6 +292,8 @@ export class StudentProfile implements OnInit, OnDestroy {
           errorMessage = 'CV not found. The user may not have uploaded a CV yet.';
         } else if (err.status === 401) {
           errorMessage = 'Your session has expired. Please log in again.';
+        } else if (err.status === 500) {
+          errorMessage = 'Server error occurred. The CV file may not exist or there is a server issue.';
         }
 
         alert(errorMessage);

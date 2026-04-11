@@ -1,0 +1,36 @@
+/* Activity History Component Styles */
+.activity-history-container {
+  @apply bg-white rounded-xl p-6 shadow-sm border border-gray-100;
+}
+
+.activity-card {
+  @apply bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-4 border border-indigo-100 shadow-sm hover:shadow-md transition-all duration-300;
+}
+
+.role-badge {
+  @apply bg-gradient-to-r from-green-500 to-emerald-600 text-white px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:shadow-sm transition-all duration-200;
+}
+
+.committee-badge {
+  @apply bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:shadow-sm transition-all duration-200;
+}
+
+.category-badge {
+  @apply bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-2 py-1 rounded-full text-xs font-semibold shadow-sm;
+}
+
+.participant-badge {
+  @apply bg-gray-100 rounded-lg px-3 py-2 text-gray-600 text-xs font-medium;
+}
+
+.loading-spinner {
+  @apply w-4 h-4 border-2 border-purple-200 border-t-purple-500 rounded-full animate-spin;
+}
+
+.error-container {
+  @apply bg-gradient-to-br from-red-50 to-red-100 rounded-xl border-2 border-red-300 p-4 my-4;
+}
+
+.no-activities-container {
+  @apply bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200 p-6 text-center;
+}

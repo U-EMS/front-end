@@ -1,8 +1,8 @@
 <header class="flex items-center justify-between px-4 sm:px-8 py-4 bg-white border-b border-gray-200 h-16">
   <!-- Branding -->
   <div class="flex items-center gap-3">
-    <div class="w-8 h-8 bg-violet-500 rounded"></div>
-    <span class="text-xl font-semibold text-gray-800">UniActivity</span>
+    <img src="/logo.png" alt="StudentHub Logo" class="w-10 h-10 object-contain rounded-lg cursor-pointer hover:opacity-80 transition-opacity" (click)="openLogoViewer()" title="Click to view logo">
+    <span class="text-xl font-semibold text-gray-800">StudentHub</span>
   </div>
   
   <!-- Mobile Menu Button -->
@@ -27,8 +27,8 @@
       <!-- Mobile Menu Header -->
       <div class="flex items-center justify-between p-4 border-b border-gray-200">
         <div class="flex items-center gap-3">
-          <div class="w-8 h-8 bg-violet-500 rounded"></div>
-          <span class="text-xl font-semibold text-gray-800">UniActivity</span>
+          <img src="/image.png" alt="StudentHub Logo" class="w-8 h-8 object-contain rounded-lg cursor-pointer hover:opacity-80 transition-opacity" (click)="openLogoViewer()" title="Click to view logo">
+          <span class="text-xl font-semibold text-gray-800">StudentHub</span>
         </div>
         <button class="flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-100 transition-colors"
                 (click)="closeMobileMenu()">
@@ -59,14 +59,12 @@
            (click)="logEventsClick(); closeMobileMenu()">
           Events
         </a>
-        @if (isSuperAdmin()) {
-          <a routerLink="/students" 
-             class="block px-4 py-3 text-gray-700 font-medium rounded-lg transition-all duration-200 hover:bg-gray-100 hover:text-gray-800 no-underline"
-             routerLinkActive="!bg-purple-600 !text-white"
-             (click)="navigateToStudents(); closeMobileMenu()">
-            Students
-          </a>
-        }
+        <a routerLink="/students" 
+           class="block px-4 py-3 text-gray-700 font-medium rounded-lg transition-all duration-200 hover:bg-gray-100 hover:text-gray-800 no-underline"
+           routerLinkActive="!bg-purple-600 !text-white"
+           (click)="navigateToStudents(); closeMobileMenu()">
+          Students
+        </a>
         
         <!-- User Actions -->
         <div class="border-t border-gray-200 pt-4 mt-4 space-y-2">
@@ -107,9 +105,7 @@
     <a routerLink="/dashboard" class="px-4 py-2 no-underline text-gray-500 font-medium rounded-md transition-all duration-200 hover:bg-gray-100 hover:text-gray-700" routerLinkActive="!bg-purple-600 !text-white" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
     <a routerLink="/activities" class="px-4 py-2 no-underline text-gray-500 font-medium rounded-md transition-all duration-200 hover:bg-gray-100 hover:text-gray-700" routerLinkActive="!bg-purple-600 !text-white">Activities</a>
     <a routerLink="/events" class="px-4 py-2 no-underline text-gray-500 font-medium rounded-md transition-all duration-200 hover:bg-gray-100 hover:text-gray-700" routerLinkActive="!bg-purple-600 !text-white" (click)="logEventsClick()">Events</a>
-    @if (isSuperAdmin()) {
-      <a routerLink="/students" routerLinkActive="!bg-purple-600 !text-white" class="px-4 py-2 no-underline text-gray-500 font-medium rounded-md transition-all duration-200 hover:bg-gray-100 hover:text-gray-700 cursor-pointer" (click)="navigateToStudents()">Students</a>
-    }
+    <a routerLink="/students" routerLinkActive="!bg-purple-600 !text-white" class="px-4 py-2 no-underline text-gray-500 font-medium rounded-md transition-all duration-200 hover:bg-gray-100 hover:text-gray-700 cursor-pointer" (click)="navigateToStudents()">Students</a>
   </nav>
   
   <!-- User Section -->

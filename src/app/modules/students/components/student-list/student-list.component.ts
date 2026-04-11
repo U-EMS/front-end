@@ -7,6 +7,7 @@ import { takeUntil } from 'rxjs/operators';
 import { User } from '../../../../core/models/user.model';
 import { UserService } from '../../services/user.service';
 import { ApiService } from '../../../../core/services/api.service';
+import { RoleService, CurrentUserRolesResponse } from '../../../../core/services/role.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { CsvPreviewComponent } from '../csv-preview/csv-preview.component';
 import { StudentSkippedRowsModalComponent } from '../student-skipped-rows-modal/student-skipped-rows-modal.component';
@@ -42,6 +43,10 @@ export class StudentListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   profileImageBlobUrls: { [key: number]: string } = {};
 
+  // Admin properties
+  isAdmin = false;
+  loadingRoles = false;
+
   // CSV Import properties
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   importing = false;
@@ -55,11 +60,28 @@ export class StudentListComponent implements OnInit, OnDestroy {
   constructor(
     private userService: UserService,
     private router: Router,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private roleService: RoleService
   ) { }
 
   ngOnInit(): void {
     this.loadStudents();
+    this.loadAdminStatus();
+  }
+
+  loadAdminStatus(): void {
+    this.loadingRoles = true;
+    this.roleService.getCurrentUserRoles().subscribe({
+      next: (roleData) => {
+        this.isAdmin = roleData.isAdmin;
+        this.loadingRoles = false;
+      },
+      error: (err) => {
+        console.error('Error checking admin status:', err);
+        this.isAdmin = false;
+        this.loadingRoles = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -72,10 +94,11 @@ export class StudentListComponent implements OnInit, OnDestroy {
   }
 
   loadStudents(): void {
+    console.log('StudentListComponent: Starting to load students...');
     this.loading = true;
     this.error = null;
 
-    this.userService.getStudents().pipe(
+    this.userService.getPublicStudents().pipe(
       takeUntil(this.destroy$)
     ).subscribe({
       next: (students) => {

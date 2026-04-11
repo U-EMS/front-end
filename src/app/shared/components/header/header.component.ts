@@ -282,4 +282,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       img.src = '/images/default-avatar.svg';
     }
   }
+
+  openLogoViewer(): void {
+    // Open the logo in a new tab for full-size viewing
+    window.open('/logo.png', '_blank');
+  }
 }

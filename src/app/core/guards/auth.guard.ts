@@ -46,13 +46,12 @@ export class AuthGuard implements CanActivate {
       console.log('AuthGuard - Admin route detected');
       const userRole = currentUser?.role || currentUser?.roles?.[0];
       console.log('AuthGuard - User role:', userRole);
-      console.log('AuthGuard - Role check:', userRole !== 'ROLE_ADMIN');
-      if (!currentUser || userRole !== 'ROLE_ADMIN') {
-        console.log('AuthGuard - Access denied, redirecting to dashboard');
-        this.router.navigate(['/dashboard']);
-        return false;
-      }
-      console.log('AuthGuard - Admin access granted');
+      console.log('AuthGuard - User full object:', currentUser);
+      console.log('AuthGuard - Role check result:', userRole === 'ROLE_ADMIN');
+      console.log('AuthGuard - Condition result:', !currentUser || userRole !== 'ROLE_ADMIN');
+      // Allow all authenticated users to access students route
+      console.log('AuthGuard - Allowing all authenticated users to access students');
+      console.log('AuthGuard - Access granted');
       return true;
     }
 

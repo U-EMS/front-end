@@ -1,0 +1,113 @@
+@if (loading) {
+  <!-- Loading State -->
+  <div class="flex items-center gap-2 text-purple-600 p-4">
+    <div class="w-4 h-4 border-2 border-purple-200 border-t-purple-500 rounded-full animate-spin"></div>
+    <span class="text-sm font-medium">Loading activity history...</span>
+  </div>
+} @else if (error) {
+  <!-- Error State -->
+  <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl border-2 border-red-300 p-4 my-4">
+    <div class="flex items-center gap-2 text-red-700">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span class="text-sm font-medium">{{ error }}</span>
+    </div>
+  </div>
+} @else {
+  <!-- Activity History Content -->
+  <div>
+    @if (activityHistory$ | async; as activities) {
+      @if (activities.length === 0) {
+        <!-- No Activities State -->
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200 p-6 text-center">
+          <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3 class="text-gray-700 font-semibold text-base mb-2">No Activity History</h3>
+          <p class="text-gray-500 text-sm">This user hasn't participated in any activities yet.</p>
+        </div>
+      } @else {
+        <!-- Activities List -->
+        <div class="space-y-4">
+          @for (activity of activities; track activity.activityId) {
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-4 border border-indigo-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer hover:scale-[1.02]" 
+                 (click)="navigateToActivityDetail(activity.activityId)"
+                 title="Click to view activity details">
+              <!-- Activity Header -->
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-lg font-bold text-gray-900 mb-1">{{ activity.activityName }}</h3>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    @if (activity.activityCategory) {
+                      <span class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-2 py-1 rounded-full text-xs font-semibold shadow-sm">
+                        {{ formatCategory(activity.activityCategory) }}
+                      </span>
+                    }
+                    @if (activity.createdAt) {
+                      <span class="text-gray-600 text-sm">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline mr-1">
+                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                          <line x1="16" y1="2" x2="16" y2="6"></line>
+                          <line x1="8" y1="2" x2="8" y2="6"></line>
+                          <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        {{ formatDate(activity.createdAt) }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Activity Description -->
+              @if (activity.activityDescription) {
+                <p class="text-gray-700 text-sm mb-3 leading-relaxed">{{ activity.activityDescription }}</p>
+              }
+
+              <!-- Roles Section -->
+              <div class="space-y-2">
+                <!-- Primary Roles -->
+                @let roleBadges = getRoleBadges(activity.roles);
+                @if (roleBadges.length > 0) {
+                  <div class="flex flex-wrap gap-2">
+                    @for (role of roleBadges; track role) {
+                      <span class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:shadow-xs transition-all duration-200">
+                        {{ role }}
+                      </span>
+                    }
+                  </div>
+                }
+
+                <!-- Committee Memberships -->
+                @let committeeMemberships = getCommitteeMemberships(activity.roles.committeeMemberships);
+                @if (committeeMemberships.length > 0) {
+                  <div class="flex flex-wrap gap-2">
+                    @for (membership of committeeMemberships; track $index) {
+                      <span class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-2 py-1 rounded-lg text-xs font-bold shadow-sm hover:shadow-xs transition-all duration-200">
+                        {{ membership }}
+                      </span>
+                    }
+                  </div>
+                }
+
+                <!-- No Roles Indicator -->
+                @if (roleBadges.length === 0 && committeeMemberships.length === 0) {
+                  <div class="bg-gray-100 rounded-lg px-3 py-2">
+                    <span class="text-gray-600 text-xs font-medium">Participant</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+}
