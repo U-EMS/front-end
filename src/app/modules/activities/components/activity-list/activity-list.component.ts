@@ -423,11 +423,8 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   }
 
   downloadActivityTemplate(): void {
-    // Create CSV content
-    const csvContent = `name,description,category,presidentCollageId,webManagerCollageId
-Robotics Club,Student activity focused on robotics projects and competitions,technology,20230001,20230050
-Photography Society,Student activity for photography workshops and campus coverage,arts,20230002,
-Debate Team,Competitive debate and public speaking activities,academic,20230003,20230051`;
+    // Create CSV content with only headers
+    const csvContent = `name,description,category,presidentCollageId,webManagerCollageId`;
 
     // Create blob with CSV MIME type
     const blob = new Blob([csvContent], { type: 'text/csv' });

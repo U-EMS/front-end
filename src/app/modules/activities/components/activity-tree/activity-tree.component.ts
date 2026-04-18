@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { ActivityService } from '../../services/activity.service';
@@ -19,7 +20,7 @@ export interface TreeNode {
 @Component({
   selector: 'app-activity-tree',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './activity-tree.component.html',
   styleUrls: ['./activity-tree.component.css']
 })
@@ -39,6 +40,15 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
   error: string | null = null;
   profileImageBlobUrls: { [key: number]: string } = {};
   showLegend: boolean = false;
+
+  // Search and zoom properties
+  searchQuery: string = '';
+  zoomLevel: number = 1;
+  filteredTreeData: TreeNode = this.treeData;
+
+  // Breadcrumb properties
+  breadcrumbPath: TreeNode[] = [];
+  selectedNode: TreeNode | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -78,6 +88,7 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
           next: (summary: ActivitySummaryDTO) => {
             console.log('Activity summary received:', summary);
             this.treeData = this.transformSummaryToTreeData(summary);
+            this.filteredTreeData = this.treeData;
             this.loading = false;
           },
           error: (err) => {
@@ -109,6 +120,7 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
         if (targetSummary) {
           console.log('Found target summary:', targetSummary);
           this.treeData = this.transformSummaryToTreeData(targetSummary);
+          this.filteredTreeData = this.treeData;
           this.error = 'Using data from /summaries endpoint';
         } else {
           console.log('Target activity not found in summaries');
@@ -147,6 +159,7 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
       role: 'Root',
       children: children
     };
+    this.filteredTreeData = this.treeData;
   }
 
   transformSummaryToTreeData(summary: ActivitySummaryDTO): TreeNode {
@@ -167,21 +180,22 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
       this.loadProfileImage(summary.president.id);
 
       // Add Web Manager as child of President
+      let webManagerNode: TreeNode | null = null;
       if (summary.webManager) {
-        presidentNode.children!.push({
+        webManagerNode = {
           id: `webmanager-${summary.webManager.id}`,
           name: summary.webManager.fullName,
           role: 'Web Manager',
           userId: summary.webManager.id,
           expanded: true,
           children: []
-        });
+        };
 
         // Load web manager's profile image
         this.loadProfileImage(summary.webManager.id);
       }
 
-      // Add Directors as children of President with their committees
+      // Add Directors as children of Web Manager (or President if no Web Manager)
       summary.directors.forEach((director: any) => {
         const directorNode: TreeNode = {
           id: `director-${director.id}`,
@@ -238,8 +252,18 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
           });
         }
 
-        presidentNode.children!.push(directorNode);
+        // Add Director to Web Manager or directly to President
+        if (webManagerNode) {
+          webManagerNode.children!.push(directorNode);
+        } else {
+          presidentNode.children!.push(directorNode);
+        }
       });
+
+      // Add Web Manager to President (if it exists and has directors)
+      if (webManagerNode) {
+        presidentNode.children!.push(webManagerNode);
+      }
 
       children.push(presidentNode);
     }
@@ -285,6 +309,64 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
 
   toggleNode(node: TreeNode): void {
     node.expanded = !node.expanded;
+    this.updateBreadcrumb(node);
+  }
+
+  updateBreadcrumb(node: TreeNode): void {
+    this.selectedNode = node;
+    this.breadcrumbPath = this.findPathToNode(node);
+  }
+
+  findPathToNode(targetNode: TreeNode): TreeNode[] {
+    const treeRoot = this.searchQuery ? this.filteredTreeData : this.treeData;
+    const path: TreeNode[] = [];
+
+    const findPath = (node: TreeNode, targetId: string, currentPath: TreeNode[]): boolean => {
+      currentPath.push(node);
+
+      if (node.id === targetId) {
+        path.push(...currentPath);
+        return true;
+      }
+
+      if (node.children) {
+        for (const child of node.children) {
+          if (findPath(child, targetId, [...currentPath])) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    };
+
+    // Start from root children
+    if (treeRoot.children) {
+      for (const child of treeRoot.children) {
+        if (findPath(child, targetNode.id, [])) {
+          break;
+        }
+      }
+    }
+
+    return path;
+  }
+
+  navigateToBreadcrumbNode(node: TreeNode): void {
+    this.selectedNode = node;
+    this.breadcrumbPath = this.findPathToNode(node);
+
+    // Expand all nodes in the path to ensure visibility
+    this.breadcrumbPath.forEach(pathNode => {
+      if (pathNode.children && pathNode.children.length > 0) {
+        pathNode.expanded = true;
+      }
+    });
+  }
+
+  clearBreadcrumb(): void {
+    this.breadcrumbPath = [];
+    this.selectedNode = null;
   }
 
   getRoleIcon(role: string): string {
@@ -441,5 +523,75 @@ export class ActivityTreeComponent implements OnInit, OnDestroy {
       'committee': 'bg-indigo-100 text-indigo-700 border-indigo-200'
     };
     return classes[role.toLowerCase()] || 'bg-gray-100 text-gray-700 border-gray-200';
+  }
+
+  // Search and zoom methods
+  navigateToActivities(event: Event): void {
+    event.preventDefault();
+    this.router.navigate(['/activities']);
+  }
+
+  onSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchQuery = input.value.toLowerCase();
+    this.filterTreeNodes();
+  }
+
+  filterTreeNodes(): void {
+    if (!this.searchQuery.trim()) {
+      this.filteredTreeData = this.treeData;
+      return;
+    }
+
+    const filteredRoot = this.filterNodeRecursive(this.treeData);
+    this.filteredTreeData = filteredRoot || { ...this.treeData, children: [] };
+  }
+
+  filterNodeRecursive(node: TreeNode): TreeNode | null {
+    // Check if current node matches search
+    const nodeMatches = this.nodeMatchesSearch(node);
+
+    // If no children, return node if it matches
+    if (!node.children || node.children.length === 0) {
+      return nodeMatches ? { ...node, expanded: true } : null;
+    }
+
+    // Recursively filter children
+    const filteredChildren = node.children
+      .map(child => this.filterNodeRecursive(child))
+      .filter(child => child !== null) as TreeNode[];
+
+    // Return node if it matches or has matching children
+    if (nodeMatches || filteredChildren.length > 0) {
+      return {
+        ...node,
+        expanded: true, // Auto-expand parent nodes when searching
+        children: filteredChildren
+      };
+    }
+
+    return null;
+  }
+
+  nodeMatchesSearch(node: TreeNode): boolean {
+    const searchLower = this.searchQuery.toLowerCase();
+    return node.name.toLowerCase().includes(searchLower);
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.filteredTreeData = this.treeData;
+  }
+
+  zoomIn(): void {
+    if (this.zoomLevel < 2) {
+      this.zoomLevel += 0.1;
+    }
+  }
+
+  zoomOut(): void {
+    if (this.zoomLevel > 0.5) {
+      this.zoomLevel -= 0.1;
+    }
   }
 }

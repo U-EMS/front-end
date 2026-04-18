@@ -1,4 +1,4 @@
-<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1100] p-4">
   <div class="bg-white rounded-2xl w-[98%] max-w-[1200px] max-h-[90vh] overflow-y-auto shadow-2xl transform transition-all duration-300 scale-100 animate-slideIn" (click)="$event.stopPropagation()">
     <!-- Header -->
     <div class="p-6 border-b border-gray-200">
@@ -21,7 +21,7 @@
               id="selectAll"
               [checked]="areAllVisibleRowsSelected()"
               (change)="toggleSelectAll()"
-              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 appearance-none cursor-pointer"
+              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 cursor-pointer"
             >
             <label for="selectAll" class="text-sm font-medium text-gray-700">Select All</label>
           </div>
@@ -32,7 +32,7 @@
               id="showSkipped"
               [checked]="showOnlySkipped"
               (change)="toggleShowOnlySkipped()"
-              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 appearance-none cursor-pointer"
+              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 cursor-pointer"
             >
             <label for="showSkipped" class="text-sm font-medium text-gray-700">Show Invalid Only</label>
           </div>
@@ -57,7 +57,7 @@
               type="checkbox" 
               [checked]="areAllVisibleRowsSelected()"
               (change)="toggleSelectAll()"
-              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 appearance-none cursor-pointer"
+              class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 cursor-pointer"
             >
             <span>Row</span>
           </div>
@@ -79,7 +79,7 @@
                   type="checkbox" 
                   [checked]="isRowSelected(row.rowNumber)"
                   (change)="toggleRowSelection(row.rowNumber)"
-                  class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 appearance-none cursor-pointer"
+                  class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2 cursor-pointer"
                 >
                 <span class="text-gray-500">{{ row.rowNumber }}</span>
               </div>
