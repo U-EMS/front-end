@@ -10,6 +10,7 @@ import { User } from '../../core/models';
 import { DashboardStats, Event, ParticipationPerYearDTO } from '../../core/models/dashboard.model';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardService } from './services/dashboard.service';
+import { CacheManagerService } from '../../core/services/cache-manager.service';
 import { environments } from '../../../environments/environment';
 
 
@@ -40,7 +41,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     constructor(
         private authService: AuthService,
         private dashboardService: DashboardService,
-        private router: Router
+        private router: Router,
+        private cacheManager: CacheManagerService
     ) { }
 
     ngOnInit(): void {
@@ -179,4 +181,5 @@ export class DashboardComponent implements OnInit, OnDestroy {
         // Use controller endpoint instead of direct /uploads path.
         return `${environments.apiUrl}/events/${event.id}/banner-image`;
     }
+
 }

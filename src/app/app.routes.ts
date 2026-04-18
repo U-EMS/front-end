@@ -118,7 +118,7 @@ export const routes: Routes = [
 
     {
         path: 'students',
-        canActivate: [AuthGuard],
+        canActivate: [AuthGuard, NavigationGuard],
         children: [
             {
                 path: '',

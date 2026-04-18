@@ -8,27 +8,27 @@
     </div>
     
     <!-- CSV Import Button - Admin Only -->
-    @if (isAdmin) {
-      <div class="flex gap-3">
-        <button 
-          (click)="downloadTemplate()"
-          class="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium transition-all duration-300 hover:bg-gray-200 hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7,10 12,15 17,10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Download Template
-        </button>
-        
-        <input 
-          type="file" 
-          #fileInput 
-          accept=".csv" 
-          (change)="onFileSelected($event)" 
-          style="display: none"
-        >
+      @if (isAdmin) {
+        <div class="flex justify-center gap-4">
+          <button 
+            (click)="downloadTemplate()"
+            class="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium transition-all duration-300 hover:bg-gray-200 hover:-translate-y-0.5 flex items-center gap-2"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7,10 12,15 17,10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Template
+          </button>
+          
+          <input 
+            type="file" 
+            #fileInput 
+            accept=".csv" 
+            (change)="onFileSelected($event)" 
+            style="display: none"
+          >
         
         <button 
           (click)="fileInput.click()"
@@ -47,8 +47,8 @@
             Import CSV
           }
         </button>
-      </div>
-    }
+        </div>
+      }
   </div>
 
   <!-- Import Status Notifications -->
@@ -99,7 +99,7 @@
   }
 
   <div class="max-w-[500px] mb-12 relative">
-    <div class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-violet-500">🔍</div>
+    <div class="absolute left-8 top-1/2 -translate-y-1/2 text-xl text-violet-500">🔍</div>
     <input 
       type="text" 
       [(ngModel)]="searchTerm" 
@@ -131,7 +131,7 @@
 
   <!-- Students Grid -->
   @if (!loading && !error) {
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6 animate-fade-in lg:grid-cols-5 xl:grid-cols-5 md:grid-cols-4">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6 animate-fade-in lg:grid-cols-5 xl:grid-cols-5 md:grid-cols-4 mx-4 my-4">
       @for (student of students; track student.id; let i = $index) {
         <div 
           class="bg-white rounded-2xl overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-all duration-400 cursor-pointer border-2 border-transparent hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_25px_40px_rgba(0,0,0,0.12)] hover:border-violet-500 opacity-0 animate-card-slide-up"
@@ -189,4 +189,3 @@
       (import)="onSkippedRowsImport($event)"
     ></app-student-skipped-rows-modal>
   }
-</div>

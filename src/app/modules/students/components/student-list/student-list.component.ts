@@ -8,6 +8,8 @@ import { User } from '../../../../core/models/user.model';
 import { UserService } from '../../services/user.service';
 import { ApiService } from '../../../../core/services/api.service';
 import { RoleService, CurrentUserRolesResponse } from '../../../../core/services/role.service';
+import { AuthService } from '../../../../core/services/auth.service';
+import { CacheManagerService } from '../../../../core/services/cache-manager.service';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { CsvPreviewComponent } from '../csv-preview/csv-preview.component';
 import { StudentSkippedRowsModalComponent } from '../student-skipped-rows-modal/student-skipped-rows-modal.component';
@@ -61,7 +63,9 @@ export class StudentListComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private router: Router,
     private apiService: ApiService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private authService: AuthService,
+    private cacheManager: CacheManagerService
   ) { }
 
   ngOnInit(): void {
@@ -128,12 +132,20 @@ export class StudentListComponent implements OnInit, OnDestroy {
   }
 
   private filterStudents(students: User[]): User[] {
+    const currentUser = this.authService.getCurrentUser();
+    let filteredStudents = students;
+
+    // Exclude current user from the list
+    if (currentUser) {
+      filteredStudents = students.filter(student => student.id !== currentUser.id);
+    }
+
     if (!this.searchTerm.trim()) {
-      return students;
+      return filteredStudents;
     }
 
     const searchLower = this.searchTerm.toLowerCase();
-    return students.filter(student =>
+    return filteredStudents.filter(student =>
       (student.fullName?.toLowerCase() || '').includes(searchLower) ||
       (student.email?.toLowerCase() || '').includes(searchLower) ||
       (student.grade?.toLowerCase() || '').includes(searchLower)
@@ -292,6 +304,7 @@ Sara Ali,sara.student@ems.com,20240002,Information Systems,Second Year,010123456
 
         // Close preview and refresh students list
         this.showCsvPreview = false;
+        this.userService.clearCacheAfterMutation();
         this.loadStudents();
 
         // Clear file input
@@ -379,6 +392,7 @@ Sara Ali,sara.student@ems.com,20240002,Information Systems,Second Year,010123456
 
         // Close preview and refresh students list
         this.showCsvPreview = false;
+        this.userService.clearCacheAfterMutation();
         this.loadStudents();
 
         // Clear file input
@@ -462,6 +476,7 @@ Sara Ali,sara.student@ems.com,20240002,Information Systems,Second Year,010123456
 
         // Close modal and refresh students list
         this.showSkippedRowsModal = false;
+        this.userService.clearCacheAfterMutation();
         this.loadStudents();
       },
       error: (error) => {
@@ -471,4 +486,5 @@ Sara Ali,sara.student@ems.com,20240002,Information Systems,Second Year,010123456
       }
     });
   }
+
 }

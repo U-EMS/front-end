@@ -210,7 +210,12 @@ export class AuthService {
           user.role = cachedUser.role;
         }
         this.tokenStorage.saveUser(user);
-        this.currentUserSubject.next(user);
+
+        // Only update if user data actually changed
+        const currentUser = this.currentUserSubject.value;
+        if (!currentUser || currentUser.id !== user.id) {
+          this.currentUserSubject.next(user);
+        }
       }
     });
   }
@@ -223,6 +228,10 @@ export class AuthService {
     }
 
     return this.apiService.get<User>('/auth/me').pipe(
+      map(user => {
+        this.currentUserSubject.next(user);
+        return user;
+      }),
       catchError((error: any) => {
         console.error('Error refreshing current user:', error);
         // If 401, interceptor will handle refresh, otherwise clear user

@@ -19,100 +19,6 @@
       </button>
     </div>
 
-    <!-- Activity Upload Section -->
-    <div class="p-8 border-b border-gray-100 bg-gradient-to-br from-purple-50 to-pink-50">
-      <div class="text-center">
-        <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center text-white shadow-lg mx-auto mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-          </svg>
-        </div>
-        <h3 class="text-lg font-bold text-gray-900 mb-2">Import from Excel File</h3>
-        <p class="text-sm text-gray-600 mb-6">Upload an Excel file with student activity data to create multiple activities at once</p>
-        
-        <!-- Upload Status Messages -->
-        @if (importResult) {
-          <div class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
-            <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
-                <polyline points="20,6 9,17 4,12"></polyline>
-              </svg>
-            </div>
-            <div class="flex-1">
-              <h4 class="text-green-800 font-bold text-sm mb-1">Import Successful!</h4>
-              <p class="text-green-700 text-xs">
-                {{ importResult.createdRows }} of {{ importResult.totalRows }} activities imported successfully
-                @if (importResult.skippedRows > 0) {
-                  , {{ importResult.skippedRows }} rows skipped
-                }
-              </p>
-            </div>
-            @if (importResult.skippedRows > 0) {
-              <button 
-                (click)="viewSkippedRows()" 
-                class="px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-medium hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg"
-              >
-                View Skipped Rows
-              </button>
-            }
-          </div>
-        }
-
-        @if (importError) {
-          <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-            <div class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </div>
-            <p class="text-red-800 font-medium text-sm">{{ importError }}</p>
-          </div>
-        }
-
-        <!-- Upload Button -->
-        <div class="flex justify-center gap-4">
-          <button 
-            (click)="downloadTemplate()"
-            class="px-6 py-3 bg-white text-gray-700 rounded-xl text-sm font-medium transition-all duration-200 hover:bg-gray-50 border border-gray-200 shadow-md hover:shadow-lg flex items-center gap-2"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7,10 12,15 17,10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Download Template
-          </button>
-          
-          <input 
-            type="file" 
-            #fileInput 
-            accept=".xlsx,.xls,.csv" 
-            (change)="onFileSelected($event)" 
-            style="display: none"
-          >
-          
-          <button 
-            (click)="fileInput.click()"
-            [disabled]="importing"
-            class="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl text-sm font-medium transition-all duration-200 hover:from-purple-600 hover:to-pink-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-          >
-            @if (importing) {
-              <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              Importing...
-            } @else {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17,8 12,3 7,8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              Import Excel File
-            }
-          </button>
-        </div>
-      </div>
-    </div>
-
     <form [formGroup]="activityForm" (ngSubmit)="onSubmit()" class="p-8 space-y-6">
       <!-- Error Message -->
       @if (error) {
@@ -305,23 +211,5 @@
       </div>
     </form>
 
-    <!-- Activity CSV Preview Modal -->
-    @if (showCsvPreview) {
-      <app-activity-csv-preview 
-        [csvRows]="csvRows"
-        (close)="onCsvPreviewClose()"
-        (import)="onCsvPreviewImport($event)"
-      ></app-activity-csv-preview>
-    }
-
-    <!-- Activity Skipped Rows Modal -->
-    @if (showSkippedRowsModal) {
-      <app-activity-skipped-rows-modal 
-        [skippedRows]="skippedRows"
-        (close)="onSkippedRowsModalClose()"
-        (import)="onSkippedRowsImport($event)"
-        (importComplete)="onSkippedRowsImportComplete()"
-      ></app-activity-skipped-rows-modal>
-    }
   </div>
 </div>

@@ -181,11 +181,6 @@ export class EditProfileDialogComponent {
         this.loading = false;
         this.profileUpdated.emit();
         this.closeDialog();
-
-        // Reload page after successful CV upload
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
       },
       error: (err: any) => {
         console.error('Error uploading CV:', err);

@@ -11,6 +11,7 @@ import { EditProfileDialogComponent } from './edit-profile-dialog/edit-profile-d
 import { ImageViewerComponent } from '../../../../shared/components/image-viewer/image-viewer.component';
 import { environments } from '../../../../../environments/environment';
 import { CvService } from '../../../../core/services/cv.service';
+import { CacheManagerService } from '../../../../core/services/cache-manager.service';
 import { ActivityHistoryComponent } from '../activity-history/activity-history.component';
 
 @Component({
@@ -41,14 +42,16 @@ export class StudentProfile implements OnInit, OnDestroy {
     private userService: UserService,
     private authService: AuthService,
     private roleService: RoleService,
-    private cvService: CvService
+    private cvService: CvService,
+    private cacheManager: CacheManagerService
   ) { }
 
   ngOnInit(): void {
-    const routeUrl = this.router.url;
-    console.log('Profile component initialized, route:', routeUrl);
+    // Use route path to determine if this is current user's profile
+    const routePath = this.route.routeConfig?.path || '';
+    console.log('Profile component initialized, route path:', routePath);
 
-    if (routeUrl.includes('/profile')) {
+    if (routePath === 'profile') {
       // This is current user's profile - use auth service data
       this.isCurrentUserProfile = true;
       console.log('Loading current user profile...');
@@ -152,30 +155,19 @@ export class StudentProfile implements OnInit, OnDestroy {
 
   onProfileUpdated(): void {
     this.closeEditDialog();
+    // Clear user cache and refresh data
+    this.userService.clearCacheAfterMutation(this.currentUserData?.id);
+
     // Refresh current user data from backend
     if (this.isCurrentUserProfile) {
       console.log('Refreshing profile data after CV upload...');
       this.loadCurrentUserData();
-
-      // Also refresh the student observable to ensure CV attachment is updated
-      setTimeout(() => {
-        this.authService.refreshCurrentUser().subscribe({
-          next: (user: User | null) => {
-            if (user) {
-              console.log('User data after refresh:', user);
-              this.student$ = of(user);
-            }
-          },
-          error: (err) => {
-            console.error('Error refreshing user data:', err);
-          }
-        });
-      }, 500); // Small delay to ensure backend has processed the CV upload
     } else {
       // Refresh student data by ID
       this.student$ = this.userService.getUserById(this.currentUserData?.id);
     }
   }
+
 
   formatRoleName(role: string): string {
     // Convert role names from backend format (e.g., ROLE_ADMIN) to display format (e.g., Admin)

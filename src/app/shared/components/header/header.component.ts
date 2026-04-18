@@ -18,6 +18,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = false;
   private userSubscription: Subscription | null = null;
   profileImageBlobUrls: { [key: number]: string } = {};
+  private lastUserId: number | null = null;
   @ViewChild('mobileMenuElement') mobileMenuElement!: ElementRef;
 
   constructor(
@@ -31,9 +32,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Subscribe to user changes so the header updates when /auth/me completes
     this.userSubscription = this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
-      // Load profile image when user changes
-      if (user && user.id) {
+      // Load profile image only when user ID actually changes
+      if (user && user.id && user.id !== this.lastUserId) {
         this.loadProfileImage(user.id);
+        this.lastUserId = user.id;
       }
     });
   }
@@ -247,7 +249,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   loadProfileImage(userId: number): void {
-    if (!this.profileImageBlobUrls[userId]) {
+    // Only load if not already loaded and user is available
+    if (!this.profileImageBlobUrls[userId] && this.currentUser?.id === userId) {
       this.userService.getProfileImageBlobUrl(userId).subscribe({
         next: (blobUrl) => {
           this.profileImageBlobUrls[userId] = blobUrl;

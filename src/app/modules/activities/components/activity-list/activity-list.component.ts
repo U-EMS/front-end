@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,11 +14,14 @@ import { EditActivityDialogComponent } from '../edit-activity-dialog/edit-activi
 import { ActivityCardComponent } from './activity-card/activity-card.component';
 import { EventService } from '../../../events/services/event.service';
 import { ActivityStructureUploadComponent } from '../activity-structure-upload/activity-structure-upload.component';
+import { ActivityCsvPreviewComponent } from '../activity-csv-preview/activity-csv-preview.component';
+import { ActivitySkippedRowsModalComponent } from '../activity-skipped-rows-modal/activity-skipped-rows-modal.component';
+import { ActivityCsvRow } from '../activity-csv-preview/activity-csv-row.model';
 
 @Component({
   selector: 'app-activity-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent, ActivityCardComponent, ActivityStructureUploadComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, ActivityCreateComponent, EditActivityDialogComponent, ActivityCardComponent, ActivityStructureUploadComponent, ActivityCsvPreviewComponent, ActivitySkippedRowsModalComponent],
   templateUrl: './activity-list.component.html',
 })
 export class ActivityListComponent implements OnInit, OnDestroy {
@@ -36,6 +39,17 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   activitiesCount: number = 0;
   enabledFilter: string = 'all'; // 'all', 'enabled', 'disabled'
   private destroy$ = new Subject<void>();
+
+  // Excel Upload Properties
+  showExcelUploadDialog: boolean = false;
+  activityImporting: boolean = false;
+  activityImportResult: any = null;
+  activityImportError: string | null = null;
+  showActivityCsvPreview: boolean = false;
+  activityCsvRows: ActivityCsvRow[] = [];
+  activitySkippedRows: any[] = [];
+  showActivitySkippedRowsModal: boolean = false;
+  @ViewChild('activityFileInput') activityFileInput!: ElementRef<HTMLInputElement>;
 
   constructor(
     private activityService: ActivityService,
@@ -395,5 +409,226 @@ export class ActivityListComponent implements OnInit, OnDestroy {
   onSkippedRowsImportComplete(): void {
     // Handle skipped rows import completion if needed
     console.log('Skipped rows import completed');
+  }
+
+  // Excel Upload Methods
+  openExcelUpload(): void {
+    this.showExcelUploadDialog = true;
+  }
+
+  closeExcelUploadDialog(): void {
+    this.showExcelUploadDialog = false;
+    this.activityImportResult = null;
+    this.activityImportError = null;
+  }
+
+  downloadActivityTemplate(): void {
+    // Create CSV content
+    const csvContent = `name,description,category,presidentCollageId,webManagerCollageId
+Robotics Club,Student activity focused on robotics projects and competitions,technology,20230001,20230050
+Photography Society,Student activity for photography workshops and campus coverage,arts,20230002,
+Debate Team,Competitive debate and public speaking activities,academic,20230003,20230051`;
+
+    // Create blob with CSV MIME type
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'student-activity-import-template.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  }
+
+  onActivityFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      if (file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+        file.type === 'application/vnd.ms-excel' ||
+        file.type === 'text/csv' ||
+        file.name.endsWith('.xlsx') ||
+        file.name.endsWith('.xls') ||
+        file.name.endsWith('.csv')) {
+        this.parseActivityCsvFile(file);
+      } else {
+        this.activityImportError = 'Please select a valid file (.xlsx, .xls, or .csv)';
+        setTimeout(() => {
+          this.activityImportError = null;
+        }, 5000);
+      }
+    }
+  }
+
+  parseActivityCsvFile(file: File): void {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const csvText = e.target?.result as string;
+      this.activityCsvRows = this.parseActivityCsv(csvText);
+      this.showActivityCsvPreview = true;
+      this.closeExcelUploadDialog();
+    };
+    reader.readAsText(file);
+  }
+
+  parseActivityCsv(csvText: string): ActivityCsvRow[] {
+    const lines = csvText.split('\n').filter(line => line.trim());
+    const headers = lines[0].split(',').map(h => h.trim());
+
+    return lines.slice(1).map((line, index) => {
+      const values = line.split(',').map(v => v.trim());
+      const rowData: ActivityCsvRow = {
+        rowNumber: index + 2,
+        data: {
+          name: values[0] || '',
+          description: values[1] || '',
+          category: values[2] || '',
+          presidentCollageId: values[3] || '',
+          webManagerCollageId: values[4] || ''
+        },
+        valid: true,
+        editing: false
+      };
+
+      // Validate row
+      this.validateActivityRow(rowData);
+      return rowData;
+    });
+  }
+
+  validateActivityRow(row: ActivityCsvRow): void {
+    const data = row.data;
+    row.valid = !!(data.name && data.description && data.category && data.presidentCollageId);
+  }
+
+  createActivityCsvFromRows(rows: ActivityCsvRow[]): string {
+    const headers = 'name,description,category,presidentCollageId,webManagerCollageId';
+    const csvRows = rows.map(row =>
+      `"${row.data.name}","${row.data.description}","${row.data.category}","${row.data.presidentCollageId}","${row.data.webManagerCollageId || ''}"`
+    ).join('\n');
+    return `${headers}\n${csvRows}`;
+  }
+
+  onActivityCsvPreviewClose(): void {
+    this.showActivityCsvPreview = false;
+    this.activityCsvRows = [];
+  }
+
+  onActivityCsvPreviewImport(selectedRows: ActivityCsvRow[]): void {
+    console.log('Importing selected activities:', selectedRows.length);
+
+    if (selectedRows.length === 0) {
+      this.activityImportError = 'No rows selected for import';
+      return;
+    }
+
+    // Create CSV from selected rows
+    const csvContent = this.createActivityCsvFromRows(selectedRows);
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+
+    // Create a FormData and upload selected rows
+    const formData = new FormData();
+    const fileName = `selected-activities-${Date.now()}.csv`;
+    formData.append('file', blob, fileName);
+
+    this.activityImporting = true;
+    this.activityImportError = null;
+
+    this.apiService.post('/admin/student-activities/import', formData).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        console.log('Selected activities import successful:', response);
+        this.activityImportResult = response;
+        this.activityImporting = false;
+
+        // Store skipped rows for viewing
+        if (response.skippedRows > 0) {
+          this.activitySkippedRows = response.results?.filter((r: any) => r.status === 'SKIPPED') || [];
+        }
+
+        // Close preview and refresh activities list
+        this.showActivityCsvPreview = false;
+        this.loadActivities();
+        this.loadActivitiesCount();
+      },
+      error: (error: any) => {
+        console.error('Selected activities import failed:', error);
+        this.activityImportError = error.error?.message || 'Failed to import selected activities';
+        this.activityImporting = false;
+      }
+    });
+  }
+
+  viewActivitySkippedRows(): void {
+    this.showActivitySkippedRowsModal = true;
+  }
+
+  onActivitySkippedRowsModalClose(): void {
+    this.showActivitySkippedRowsModal = false;
+  }
+
+  onActivitySkippedRowsImport(selectedSkippedRows: any[]): void {
+    console.log('Re-importing skipped activities:', selectedSkippedRows.length);
+
+    if (selectedSkippedRows.length === 0) {
+      this.activityImportError = 'No rows selected for re-import';
+      return;
+    }
+
+    // Convert skipped rows to ActivityCsvRow format
+    const csvRows: ActivityCsvRow[] = selectedSkippedRows.map(row => ({
+      rowNumber: row.rowNumber,
+      data: {
+        name: row.activityName || row.name,
+        description: row.description,
+        category: row.category,
+        presidentCollageId: row.presidentCollageId,
+        webManagerCollageId: row.webManagerCollageId || ''
+      },
+      valid: true, // Assume valid after editing
+      editing: false
+    }));
+
+    // Create CSV from selected skipped rows
+    const csvContent = this.createActivityCsvFromRows(csvRows);
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+
+    // Create a FormData and upload selected skipped rows
+    const formData = new FormData();
+    const fileName = `skipped-activities-${Date.now()}.csv`;
+    formData.append('file', blob, fileName);
+
+    this.activityImporting = true;
+    this.activityImportError = null;
+
+    this.apiService.post('/admin/student-activities/import', formData).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        console.log('Skipped activities re-import successful:', response);
+        this.activityImportResult = response;
+        this.activityImporting = false;
+
+        // Update skipped rows with new results
+        if (response.skippedRows > 0) {
+          this.activitySkippedRows = response.results?.filter((r: any) => r.status === 'SKIPPED') || [];
+        } else {
+          this.activitySkippedRows = [];
+        }
+
+        // Close modal and refresh activities list
+        this.showActivitySkippedRowsModal = false;
+        this.loadActivities();
+        this.loadActivitiesCount();
+      },
+      error: (error: any) => {
+        console.error('Skipped activities re-import failed:', error);
+        this.activityImportError = error.error?.message || 'Failed to re-import skipped activities';
+        this.activityImporting = false;
+      }
+    });
   }
 }

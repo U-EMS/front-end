@@ -1,4 +1,4 @@
-<div class="min-h-screen flex items-center justify-center relative overflow-hidden">
+<div class="min-h-screen flex items-center justify-center relative overflow-hidden" style="width: 100vw; height: 100vh; position: fixed; top: 0; left: 0;">
   <!-- Background gradient -->
   <div class="absolute inset-0 bg-gradient-to-br from-purple-600 to-purple-800">
     <div class="absolute inset-0 bg-[url('https://png.pngtree.com/thumb_back/fw800/background/20231219/pngtree-simple-geometric-fluid-purple-gradient-e-commerce-event-poster-background-image_15520153.png')] bg-cover bg-center bg-no-repeat opacity-70"></div>
@@ -10,7 +10,7 @@
   </div>
   
   <!-- Glass card -->
-  <div class="bg-white/10 backdrop-blur-md p-10 rounded-2xl shadow-2xl w-full max-w-md border border-white/20 relative z-10 animate-slide-up">
+  <div class="bg-white/10 backdrop-blur-md p-10 rounded-2xl shadow-2xl w-full max-w-md border border-white/20 relative z-10 animate-slide-up" style="width: 100%; max-width: 448px; box-sizing: border-box;">
     <div class="text-center mb-8">
       <h2 class="text-3xl font-bold text-white mb-2 text-shadow">Welcome Back</h2>
       <p class="text-white/80 text-base">Sign in to your EMS account</p>
@@ -54,6 +54,9 @@
             Password is required
           </div>
         }
+        <div class="text-left">
+          <a routerLink="/auth/forgot-password" class="text-white/90 no-underline font-medium text-sm transition-all duration-300 hover:text-white">Forgot Password?</a>
+        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -63,6 +66,9 @@
           }
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
+        <div class="text-center">
+          <a routerLink="/auth/register" class="text-white/90 no-underline font-medium text-sm transition-all duration-300 hover:text-white">Don't have an account? Register</a>
+        </div>
       </div>
 
       @if (error) {
@@ -72,10 +78,8 @@
       }
     </form>
 
-    <div class="mt-8 text-center flex flex-col gap-3">
-      <a routerLink="/auth/forgot-password" class="text-white/90 no-underline font-medium text-sm transition-all duration-300 p-2 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white hover:-translate-y-0.5">Forgot Password?</a>
+    <div class="mt-8 text-center">
       <a routerLink="/auth/disabled-user-flow" class="text-white/90 no-underline font-medium text-sm transition-all duration-300 p-2 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white hover:-translate-y-0.5">Account Activation/Reactivate Account</a>
-      <a routerLink="/auth/register" class="text-white/90 no-underline font-medium text-sm transition-all duration-300 p-2 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white hover:-translate-y-0.5">Don't have an account? Register</a>
     </div>
   </div>
 </div>

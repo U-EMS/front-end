@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environments } from '../../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
 
@@ -9,6 +10,9 @@ import { TokenStorageService } from './token-storage.service';
 })
 export class CvService {
   private apiUrl = environments.apiUrl;
+
+  // Cache properties
+  private cachedCvUrls: Map<number, string> = new Map();
 
   constructor(
     private http: HttpClient,
@@ -69,6 +73,24 @@ export class CvService {
   }
 
   getCvUrl(userId: number): string {
-    return `${this.apiUrl}/uploads/cv/${userId}/cv.pdf`;
+    if (this.cachedCvUrls.has(userId)) {
+      return this.cachedCvUrls.get(userId)!;
+    }
+    const url = `${this.apiUrl}/uploads/cv/${userId}/cv.pdf`;
+    this.cachedCvUrls.set(userId, url);
+    return url;
+  }
+
+  // Cache management methods
+  clearCache(): void {
+    this.cachedCvUrls.clear();
+  }
+
+  clearCvCache(userId?: number): void {
+    if (userId) {
+      this.cachedCvUrls.delete(userId);
+    } else {
+      this.cachedCvUrls.clear();
+    }
   }
 }
